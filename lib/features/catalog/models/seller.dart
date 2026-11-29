@@ -72,6 +72,8 @@ IconData? iconForCategory(String slug) {
     'isombe': Icons.eco,
     'vegetables-leafy-greens': Icons.eco,
     'kaffee': Icons.coffee,
+    'kuri-kaunga-canke-kinazi': Icons.set_meal,
+    'flour-cereals': Icons.grain,
     'vehicles': Icons.directions_car,
     'agriculture': Icons.agriculture,
     'sports-outdoor': Icons.sports_soccer,
