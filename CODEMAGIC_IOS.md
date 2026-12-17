@@ -184,11 +184,11 @@ Artifacts: `build/ios/ipa/*.ipa`, `build/ios/ipa/*.pkg`,
 `pubspec.yaml` is the single source of truth:
 
 ```yaml
-version: 1.4.13+49   # 1.4.13 = version name, 49 = build number
+version: 1.4.15+56   # 1.4.15 = version name, 56 = build number
 ```
 
 App Store Connect rejects a build number that was already uploaded for the same
-version. For every new upload bump the number (`1.4.13+50`, `1.4.13+51`, …) and,
+version. For every new upload bump the number (`1.4.15+57`, `1.4.15+58`, …) and,
 for a new store version, the name (`1.5.0+45`).
 
 ## 5. If the build fails again

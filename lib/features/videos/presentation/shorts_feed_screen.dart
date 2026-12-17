@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../account/data/account_repository.dart';
 import '../../account/providers/account_providers.dart';
+import '../../auth/providers/auth_provider.dart';
 import '../../../core/routing/app_router.dart';
+import '../../../core/utils/auth_prompt.dart';
 import '../data/videos_repository.dart';
 import '../models/video_short.dart';
 import 'short_video_page.dart';
@@ -64,6 +66,10 @@ class _ShortsFeedScreenState extends ConsumerState<ShortsFeedScreen>
   }
 
   Future<void> _toggleLike(VideoShort pageShort) async {
+    if (!ref.read(authControllerProvider).isSignedIn) {
+      showSignInRequired(context, 'Sign in to like videos.');
+      return;
+    }
     final scope = _scope;
     final feed = ref.read(videosFeedProvider(scope)).value;
     if (feed == null) return;
@@ -92,6 +98,10 @@ class _ShortsFeedScreenState extends ConsumerState<ShortsFeedScreen>
   }
 
   Future<void> _toggleSave(VideoShort pageShort) async {
+    if (!ref.read(authControllerProvider).isSignedIn) {
+      showSignInRequired(context, 'Sign in to save videos.');
+      return;
+    }
     final scope = _scope;
     final result = await ref
         .read(videosRepositoryProvider)

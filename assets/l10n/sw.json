@@ -147,6 +147,7 @@
       "individualSubtitle": "Uza kwa jina lako mwenyewe — duka halihitajiki."
     },
     "signIn": {
+      "continueAsGuest": "Endelea kama mgeni",
       "welcomeBack": "Karibu tena",
       "tagline": "Ingia kuendelea kununua",
       "orSignInWithEmail": "au ingia kwa barua pepe",

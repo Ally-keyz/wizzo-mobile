@@ -147,6 +147,7 @@
       "individualSubtitle": "Verkaufe unter deinem eigenen Namen — kein Laden erforderlich."
     },
     "signIn": {
+      "continueAsGuest": "Als Gast fortfahren",
       "welcomeBack": "Willkommen zurück",
       "tagline": "Melde dich an, um weiter einzukaufen",
       "orSignInWithEmail": "oder melde dich mit E-Mail an",

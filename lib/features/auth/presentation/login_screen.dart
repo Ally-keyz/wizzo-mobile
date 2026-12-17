@@ -67,6 +67,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     context.go(refParam == 'create-store' ? '/seller/create-store' : '/home');
   }
 
+  /// Apple review requires a path to browse the marketplace without an
+  /// account. Guest browsing persists until the user signs in or logs out.
+  Future<void> _continueAsGuest() async {
+    await ref.read(authControllerProvider.notifier).continueAsGuest();
+    if (mounted) context.go('/home');
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -89,7 +96,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: IconButton(
-                          onPressed: () => context.go('/onboarding'),
+                          onPressed: () => context.canPop()
+                              ? context.pop()
+                              : context.go(
+                                  ref
+                                          .read(authControllerProvider)
+                                          .browsingAsGuest
+                                      ? '/home'
+                                      : '/onboarding',
+                                ),
                           icon: const Icon(Icons.arrow_back),
                         ),
                       ),
@@ -181,6 +196,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           child: _busy
                               ? const WInlineLoader()
                               : Text(context.tr('common.signIn')),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 52,
+                        child: OutlinedButton.icon(
+                          onPressed: _busy ? null : _continueAsGuest,
+                          icon: const Icon(Icons.person_outline, size: 20),
+                          label: Text(
+                            context.tr('auth.signIn.continueAsGuest'),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 24),

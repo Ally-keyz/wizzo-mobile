@@ -67,6 +67,46 @@ import '../widgets/bottom_nav.dart';
 /// on top of it).
 final appRouteObserver = RouteObserver<ModalRoute<void>>();
 
+/// Routes that belong to the signed-in experience. Guests who chose
+/// "Continue as Guest" can browse every other public marketplace route.
+const _signInRequiredExact = <String>{
+  '/account',
+  '/cart',
+  '/checkout',
+  '/order-confirmation',
+  '/notifications',
+  '/wishlist',
+  '/addresses',
+  '/payment-methods',
+  '/wallet',
+  '/reviews',
+  '/edit-profile',
+  '/change-email',
+  '/change-password',
+  '/notification-settings',
+  '/language',
+  '/currency',
+  '/appearance',
+};
+
+/// Whether a guest browser may open [path] without signing in.
+bool isGuestAllowedPath(String path) {
+  // Seller verification stays public so the intro can lead into sign-up.
+  if (path == '/seller/verification') return true;
+  if (path == '/seller' || path.startsWith('/seller/')) return false;
+  if (path == '/orders' ||
+      path == '/order' ||
+      path.startsWith('/order/')) {
+    return false;
+  }
+  if (path == '/messages' ||
+      path == '/conversation' ||
+      path.startsWith('/conversation/')) {
+    return false;
+  }
+  return !_signInRequiredExact.contains(path);
+}
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   final goRouter = GoRouter(
     navigatorKey: rootNavigatorKey,
@@ -77,7 +117,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     // pages keep their old prices until the user navigates away and back.
     refreshListenable: currencyController,
     redirect: (context, state) {
-      final loggedIn = ref.read(authControllerProvider).isSignedIn;
+      final auth = ref.read(authControllerProvider);
+      final loggedIn = auth.isSignedIn;
       final path = state.matchedLocation;
       final splashish =
           path == '/login' ||
@@ -86,10 +127,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           path == '/role-choice' ||
           path == '/sign-up' ||
           path == '/sign-up-seller';
-      // The seller verification intro is also available to guests so the
-      // "Become a Seller" pitch can lead into sign-up; signed-in users resume
-      // their draft/status on the same route.
-      if (!loggedIn && !splashish && path != '/seller/verification') {
+      if (!loggedIn) {
+        // Auth and onboarding screens are always reachable while signed out.
+        if (splashish) return null;
+        // The seller verification intro is also available to guests so the
+        // "Become a Seller" pitch can lead into sign-up; signed-in users resume
+        // their draft/status on the same route.
+        if (path == '/seller/verification') return null;
+        // Account-only areas send guests to sign-in instead of trapping them.
+        if (!isGuestAllowedPath(path)) return '/login';
+        // Public catalog browsing opens only after choosing "Continue as
+        // Guest"; otherwise the first-launch onboarding -> login flow remains.
+        if (auth.browsingAsGuest) return null;
         return '/onboarding';
       }
       if (loggedIn && splashish) return '/home';

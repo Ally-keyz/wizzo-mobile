@@ -147,6 +147,7 @@
       "individualSubtitle": "Sell under your own name — no storefront required."
     },
     "signIn": {
+      "continueAsGuest": "Continue as Guest",
       "welcomeBack": "Welcome back",
       "tagline": "Sign in to continue shopping",
       "orSignInWithEmail": "or sign in with email",

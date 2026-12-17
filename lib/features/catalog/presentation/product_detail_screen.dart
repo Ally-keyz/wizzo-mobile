@@ -8,6 +8,7 @@ import '../../../core/config/app_config.dart';
 import '../../../core/currency/currency_controller.dart';
 import '../../../core/currency/currency_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/auth_prompt.dart';
 import '../../../core/widgets/variant_selector.dart';
 import '../../../core/widgets/bottom_nav.dart';
 import '../../../core/widgets/w_async.dart';
@@ -16,6 +17,7 @@ import '../../../core/widgets/fly_to_cart.dart';
 import '../../account/data/account_repository.dart';
 import '../../account/models/profile.dart';
 import '../../account/providers/account_providers.dart';
+import '../../auth/providers/auth_provider.dart';
 import '../../cart/providers/cart_provider.dart';
 import '../models/product.dart';
 import '../providers/catalog_providers.dart';
@@ -1182,6 +1184,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   Future<void> _addToCart(BuildContext context, Product product) async {
+    if (!ref.read(authControllerProvider).isSignedIn) {
+      showSignInRequired(context, 'Sign in to add items to your cart.');
+      return;
+    }
     final optionError = _missingOption(context, product);
     if (optionError != null) {
       _toast(context, optionError);
@@ -1229,6 +1235,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   Future<void> _toggleWishlist(BuildContext context, Product product) async {
+    if (!ref.read(authControllerProvider).isSignedIn) {
+      showSignInRequired(context, 'Sign in to save items to your wishlist.');
+      return;
+    }
     try {
       await ref.read(wishlistProvider.notifier).toggle(product.id);
     } catch (e) {

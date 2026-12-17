@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/coming_soon_sheet.dart';
 import '../../../core/widgets/w_widgets.dart';
 import '../../settings/theme_provider.dart';
+import '../providers/auth_provider.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -61,8 +62,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (mounted) context.go('/login');
   }
 
+  Future<void> _continueAsGuest() async {
+    await ref.read(onboardingSeenProvider.notifier).markSeen();
+    await ref.read(authControllerProvider.notifier).continueAsGuest();
+    if (mounted) context.go('/home');
+  }
+
   @override
   Widget build(BuildContext context) {
+    // If a stored guest session finishes hydrating after the router's first
+    // redirect, resume guest browsing instead of leaving them on onboarding.
+    ref.listen<AuthState>(authControllerProvider, (_, next) {
+      if (next.browsingAsGuest) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) context.go('/home');
+        });
+      }
+    });
     final theme = Theme.of(context);
     final slides = _slides(context);
     return Scaffold(
@@ -143,18 +159,34 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               }),
             ),
             Padding(
-              padding: const EdgeInsets.all(24),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed:
-                      _page == slides.length - 1 ? _getStarted : _next,
-                  child: Text(
-                    _page == slides.length - 1
-                        ? context.tr('onboarding.getStarted')
-                        : context.tr('onboarding.next'),
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: 52,
+                    child: FilledButton(
+                      onPressed:
+                          _page == slides.length - 1 ? _getStarted : _next,
+                      child: Text(
+                        _page == slides.length - 1
+                            ? context.tr('onboarding.getStarted')
+                            : context.tr('onboarding.next'),
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 48,
+                    child: OutlinedButton.icon(
+                      onPressed: _continueAsGuest,
+                      icon: const Icon(Icons.person_outline, size: 20),
+                      label: Text(
+                        context.tr('auth.signIn.continueAsGuest'),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             Padding(

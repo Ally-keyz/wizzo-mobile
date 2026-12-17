@@ -147,6 +147,7 @@
       "individualSubtitle": "Vendez sous votre propre nom — aucune vitrine requise."
     },
     "signIn": {
+      "continueAsGuest": "Continuer en tant qu'invité",
       "welcomeBack": "Bon retour parmi nous",
       "tagline": "Connectez-vous pour continuer à faire vos achats",
       "orSignInWithEmail": "ou connectez-vous avec votre e-mail",

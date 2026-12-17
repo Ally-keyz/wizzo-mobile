@@ -6,11 +6,13 @@ import 'package:go_router/go_router.dart';
 import '../models/product.dart';
 import '../models/seller.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/auth_prompt.dart';
 import '../../../core/utils/geo.dart';
 import '../../../core/widgets/fly_to_cart.dart';
 import '../../../core/widgets/w_async.dart';
 import '../../../core/widgets/w_image.dart';
 import '../../account/providers/account_providers.dart';
+import '../../auth/providers/auth_provider.dart';
 import '../../cart/providers/cart_provider.dart';
 
 class ProductCard extends ConsumerWidget {
@@ -30,6 +32,10 @@ class ProductCard extends ConsumerWidget {
   final double imageAspectRatio;
 
   void _addToCart(BuildContext context, WidgetRef ref) {
+    if (!ref.read(authControllerProvider).isSignedIn) {
+      showSignInRequired(context, 'Sign in to add items to your cart.');
+      return;
+    }
     final box = context.findRenderObject();
     if (box is RenderBox) {
       final origin = box.localToGlobal(Offset.zero);
@@ -61,6 +67,10 @@ class ProductCard extends ConsumerWidget {
   }
 
   Future<void> _toggleWishlist(BuildContext context, WidgetRef ref) async {
+    if (!ref.read(authControllerProvider).isSignedIn) {
+      showSignInRequired(context, 'Sign in to save items to your wishlist.');
+      return;
+    }
     try {
       await ref.read(wishlistProvider.notifier).toggle(product.id);
     } catch (_) {

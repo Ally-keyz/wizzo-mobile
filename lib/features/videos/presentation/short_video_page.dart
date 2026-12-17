@@ -6,9 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/auth_prompt.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/variant_selector.dart';
 import '../../../core/widgets/w_image.dart';
+import '../../auth/providers/auth_provider.dart';
 import '../../cart/providers/cart_provider.dart';
 import '../../catalog/models/product.dart';
 import '../models/video_short.dart';
@@ -89,6 +91,10 @@ class _ShortVideoPageState extends ConsumerState<ShortVideoPage> {
   }
 
   Future<void> _quickAdd() async {
+    if (!ref.read(authControllerProvider).isSignedIn) {
+      showSignInRequired(context, 'Sign in to add items to your cart.');
+      return;
+    }
     final product = widget.short.product;
     final needsVariant =
         product.sizeOptions.isNotEmpty || product.colorOptions.isNotEmpty;

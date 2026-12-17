@@ -11,6 +11,7 @@ class AppPrefs {
   static const _kAccessToken = 'wizzo_access_token';
   static const _kRefreshToken = 'wizzo_refresh_token';
   static const _kUser = 'wizzo_user';
+  static const _kGuestMode = 'wizzo_guest_mode';
   static const _kOnboardingSeen = 'wizzo_onboarding_seen';
   static const _kThemeMode = 'wizzo_theme_mode';
   static const _kLanguage = 'wizzo_language';
@@ -61,6 +62,15 @@ class AppPrefs {
     await p.remove(_kAccessToken);
     await p.remove(_kRefreshToken);
     await p.remove(_kUser);
+  }
+
+  /// Whether the user chose "Continue as Guest" so they can browse without
+  /// an account (required by App Store review for marketplace apps).
+  static Future<bool> guestMode() async =>
+      (await _instance).getBool(_kGuestMode) ?? false;
+
+  static Future<void> setGuestMode(bool value) async {
+    await (await _instance).setBool(_kGuestMode, value);
   }
 
   // ---- Seller verification (KYC) step ------------------------------------

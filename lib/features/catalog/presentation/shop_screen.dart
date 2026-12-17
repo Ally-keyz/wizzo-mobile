@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/auth_prompt.dart';
 import '../../../core/widgets/w_image.dart';
 import '../../../core/widgets/w_widgets.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -40,10 +41,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     if (_followBusy) return;
     final auth = ref.read(authControllerProvider);
     if (!auth.isSignedIn) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Sign in to follow this shop.')),
-      );
-      context.push('/login');
+      showSignInRequired(context, 'Sign in to follow this shop.');
       return;
     }
     final currentlyFollowing = _followingOverride ?? seller.isFollowing;
@@ -75,6 +73,10 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
 
   Future<void> _openChat(Seller seller) async {
     if (_chatBusy) return;
+    if (!ref.read(authControllerProvider).isSignedIn) {
+      showSignInRequired(context, 'Sign in to chat with sellers.');
+      return;
+    }
     setState(() => _chatBusy = true);
     try {
       final conv = await ref

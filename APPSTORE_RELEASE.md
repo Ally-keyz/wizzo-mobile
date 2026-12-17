@@ -4,7 +4,7 @@ Everything the iOS app needs before it goes to App Store Connect, plus the exact
 steps to build, upload and submit it. Android/Play details stay in
 [`RELEASE_PREP.md`](RELEASE_PREP.md).
 
-Current version: **1.4.13 (build 49)** - `pubspec.yaml`. Bundle id:
+Current version: **1.4.15 (build 56)** - `pubspec.yaml`. Bundle id:
 **`app.wizzo.wizzoMarket`**. Apple Developer Program: paid team required.
 
 ---
@@ -13,7 +13,7 @@ Current version: **1.4.13 (build 49)** - `pubspec.yaml`. Bundle id:
 
 | Item | Where | Status |
 |---|---|---|
-| Version bump to 1.4.11+42 | `pubspec.yaml` | ✔ |
+| Current version 1.4.15+56 (with guest browsing) | `pubspec.yaml` | ✔ |
 | Categories moved from the home rail to a bottom-bar tab (`/categories`) | `bottom_nav.dart`, `app_router.dart`, `home_screen.dart` | ✔ |
 | Sign-up "Continue" no longer dead (seller name+email validation crash) | `seller_signup_screen.dart`, `buyer_signup_screen.dart` | ✔ |
 | In-app **Delete account** (App Store 5.1.1(v)) | account screen → `DELETE /users/me` (server anonymises the profile, hides listings, revokes refresh tokens) | ✔ |
@@ -96,7 +96,7 @@ cd mobile
 flutter pub get
 
 flutter build ipa --release \
-  --build-name 1.4.11 --build-number 42
+  --build-name 1.4.15 --build-number 56
   # add --dart-define=APPLE_PAY_MERCHANT_ID=merchant.com.wizzomarketplace if enabled
 ```
 
@@ -119,7 +119,7 @@ an App Store Connect API key (App Store Connect → Users and Access → Integra
 → App Store Connect API).
 
 Checklist for the archive:
-- Version shows **1.4.11 (42)** in App Store Connect after upload.
+- Version shows **1.4.15 (56)** in App Store Connect after upload.
 - No signing warnings; "Upload Symbols" enabled (default via Flutter).
 - The archive must be built with the latest public Xcode SDK (Apple rejects old SDKs).
 
@@ -223,7 +223,7 @@ and blocking this normally lands at **12+**.
 
 ## 7. App Review information (paste into App Store Connect)
 
-**Sign-in required:** Yes — provide a demo account:
+**Sign-in required:** No for browsing. Guests can tap **Continue as Guest** on onboarding or at sign-in to browse the marketplace without an account; sign-in is only required for cart, orders, wishlist, chat, notifications, account settings and selling. Demo accounts are still available for testing signed-in flows:
 
 - Buyer: create `appreview+buyer@wizzomarketplace.com` / `Review1234!`
   (or use a seeded buyer) and complete a purchase up to the payment step.
@@ -304,4 +304,4 @@ for the review build.
 - **iPad**: not applicable — the build is iPhone-only (`TARGETED_DEVICE_FAMILY = 1`).
 - **Name**: "Wizzo Market" must be available on the App Store; otherwise use the
   KATISHA listing name already planned for Google Play.
-- **Version**: build number must increase for every upload (44 now).
+- **Version**: build number must increase for every upload (56 now).

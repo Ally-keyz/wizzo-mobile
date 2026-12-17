@@ -5,18 +5,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_providers.dart';
 import '../../../core/storage/app_prefs.dart';
+import '../../account/providers/account_providers.dart';
+import '../../cart/providers/cart_provider.dart';
 import '../../seller/data/seller_repository.dart';
 import '../../seller/models/store_payout.dart';
 import '../../seller/providers/seller_providers.dart';
+import '../../notifications/data/notification_repository.dart';
 import '../../notifications/data/push_notification_service.dart';
 import '../data/auth_repository.dart';
 import '../models/user.dart';
 
 class AuthState {
-  const AuthState({this.user, this.initializing = true});
+  const AuthState({
+    this.user,
+    this.initializing = true,
+    this.browsingAsGuest = false,
+  });
 
   final User? user;
   final bool initializing;
+
+  /// True after the user explicitly chose "Continue as Guest". Guests can
+  /// browse the public marketplace but are sent to sign-in for account,
+  /// cart, chat and selling actions.
+  final bool browsingAsGuest;
 
   bool get isSignedIn => !initializing && user != null && user!.id.isNotEmpty;
   bool get isGuest => !initializing && user == null;
@@ -38,6 +50,9 @@ class AuthController extends Notifier<AuthState> {
     api.onAccessToken = AppPrefs.accessToken;
     api.onRefresh = repo.refresh;
     api.onSessionExpired = () {
+      // Guest-mode screens can make public/unauthorised requests that come
+      // back 401 (e.g. cart or wishlist); those must never clear guest mode.
+      if (state.user == null) return;
       _signOutSilently();
     };
 
@@ -47,8 +62,24 @@ class AuthController extends Notifier<AuthState> {
       final user = User.fromApi(_decodeUser(userJson));
       state = AuthState(user: user, initializing: false);
     } else {
-      state = AuthState(user: null, initializing: false);
+      final guest = await AppPrefs.guestMode();
+      state = AuthState(
+        user: null,
+        initializing: false,
+        browsingAsGuest: guest,
+      );
     }
+  }
+
+  /// Lets the user browse the marketplace without an account. Required by
+  /// App Store review for apps that offer account creation.
+  Future<void> continueAsGuest() async {
+    await AppPrefs.setGuestMode(true);
+    state = const AuthState(
+      user: null,
+      initializing: false,
+      browsingAsGuest: true,
+    );
   }
 
   Map<String, dynamic> _decodeUser(String raw) {
@@ -215,7 +246,18 @@ class AuthController extends Notifier<AuthState> {
     }
     final repo = ref.read(authRepositoryProvider);
     await repo.persistSession(result);
+    await AppPrefs.setGuestMode(false);
     state = AuthState(user: result.user, initializing: false);
+    _resetUserScopedProviders();
+  }
+
+  /// Clears cached cart/wishlist/notification data so a guest who just signed
+  /// in does not keep guest-time errors, and a signed-out account never leaks
+  /// its previous data into guest browsing.
+  void _resetUserScopedProviders() {
+    ref.invalidate(cartProvider);
+    ref.invalidate(wishlistProvider);
+    ref.invalidate(notificationsProvider);
   }
 
   Future<void> logout() async {
@@ -228,7 +270,9 @@ class AuthController extends Notifier<AuthState> {
 
   Future<void> _signOutSilently() async {
     await AppPrefs.clearSession();
-    state = AuthState(user: null, initializing: false);
+    await AppPrefs.setGuestMode(false);
+    state = const AuthState(user: null, initializing: false);
+    _resetUserScopedProviders();
   }
 
   Future<void> updateUser(User user) async {
