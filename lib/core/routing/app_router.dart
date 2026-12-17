@@ -28,6 +28,7 @@ import '../../features/auth/presentation/onboarding_screen.dart';
 import '../../features/auth/presentation/role_choice_screen.dart';
 import '../../features/auth/presentation/buyer_signup_screen.dart';
 import '../../features/auth/presentation/seller_signup_screen.dart';
+import '../../features/kyc/presentation/seller_verification_screen.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/cart/presentation/cart_screen.dart';
 import '../../features/catalog/presentation/browse_screen.dart';
@@ -85,7 +86,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           path == '/role-choice' ||
           path == '/sign-up' ||
           path == '/sign-up-seller';
-      if (!loggedIn && !splashish) return '/onboarding';
+      // The seller verification intro is also available to guests so the
+      // "Become a Seller" pitch can lead into sign-up; signed-in users resume
+      // their draft/status on the same route.
+      if (!loggedIn && !splashish && path != '/seller/verification') {
+        return '/onboarding';
+      }
       if (loggedIn && splashish) return '/home';
       return null;
     },
@@ -199,7 +205,11 @@ List<RouteBase> _buildSharedRoutes() => [
     builder: (_, state) =>
         OrderDetailScreen(orderId: state.pathParameters['id']!),
   ),
-  // Seller dashboard
+  // Seller verification (KYC) and seller dashboard
+  GoRoute(
+    path: '/seller/verification',
+    builder: (_, _) => const SellerVerificationScreen(),
+  ),
   GoRoute(path: '/seller', builder: (_, _) => const SellerGateScreen()),
   GoRoute(
     path: '/seller/create-store',

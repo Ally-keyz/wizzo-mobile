@@ -121,9 +121,11 @@ class Seller {
     this.followersCount,
     this.latitude,
     this.longitude,
+    this.memberSince,
     this.lastSeenAt,
     this.isFollowing = false,
     this.responseRate,
+    this.paymentMethodsAccepted = const [],
     this.tags = const [],
     this.categoryCount = 0,
   });
@@ -145,9 +147,13 @@ class Seller {
   final int? followersCount;
   final double? latitude;
   final double? longitude;
+  final DateTime? memberSince;
   final DateTime? lastSeenAt;
   final bool isFollowing;
   final double? responseRate;
+
+  /// Publicly safe accepted payment method keys (never account details).
+  final List<String> paymentMethodsAccepted;
   final List<String> tags;
   final int categoryCount;
 
@@ -155,6 +161,19 @@ class Seller {
   String get locationLabel {
     final parts = [city, district].where((e) => e != null && e.isNotEmpty).toList();
     return parts.isNotEmpty ? parts.join(', ') : '';
+  }
+
+  /// Public shop location: city and country only (never a street/district).
+  String get cityCountryLabel {
+    final seen = <String>{};
+    final parts = <String>[];
+    for (final value in [city, country]) {
+      final trimmed = value?.trim() ?? '';
+      if (trimmed.isNotEmpty && seen.add(trimmed.toLowerCase())) {
+        parts.add(trimmed);
+      }
+    }
+    return parts.join(', ');
   }
 
   double? distanceTo(NumPoint point) {
@@ -202,9 +221,17 @@ class Seller {
       followersCount: (json['followersCount'] as num?)?.toInt(),
       latitude: lat?.toDouble(),
       longitude: lng?.toDouble(),
+      memberSince: tryParseDate(json['memberSince'] ?? json['createdAt']),
       lastSeenAt: tryParseDate(json['lastSeenAt'] ?? json['lastActiveAt']),
       isFollowing: json['isFollowing'] == true,
       responseRate: (json['responseRate'] as num?)?.toDouble(),
+      paymentMethodsAccepted: json['paymentMethodsAccepted'] is List
+          ? (json['paymentMethodsAccepted'] as List)
+                .map((e) => e.toString())
+                .where((e) => e.isNotEmpty)
+                .toSet()
+                .toList()
+          : const [],
       tags: json['tags'] is List ? json['tags'].map((e) => e.toString()).toList() : const [],
       categoryCount: (json['categoryCount'] as num?)?.toInt() ?? 0,
     );

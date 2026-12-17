@@ -103,6 +103,8 @@ class NotificationsScreen extends ConsumerWidget {
         context.push('/shop/${target.id}');
       case NotificationTargetKind.product:
         context.push('/product/${target.id}');
+      case NotificationTargetKind.sellerVerification:
+        context.push('/seller/verification');
     }
   }
 }

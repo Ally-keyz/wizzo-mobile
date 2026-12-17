@@ -8,6 +8,8 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/w_async.dart';
 import '../../../core/widgets/w_widgets.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../kyc/data/kyc_repository.dart';
+import '../../kyc/models/kyc.dart';
 import '../models/seller_order.dart';
 import '../models/store.dart';
 import '../providers/seller_providers.dart';
@@ -29,6 +31,8 @@ class SellerGateScreen extends ConsumerWidget {
     }
 
     final storeAsync = ref.watch(myStoreProvider);
+    final kycAsync = ref.watch(myKycApplicationProvider);
+
     if (auth.user?.isSeller != true &&
         storeAsync.hasValue &&
         storeAsync.value != null) {
@@ -38,11 +42,46 @@ class SellerGateScreen extends ConsumerWidget {
         }
       });
     }
-    return WAsyncView(
+
+    if (kycAsync.isLoading && kycAsync.value == null) {
+      return const Scaffold(body: Center(child: WInlineLoader()));
+    }
+
+    // If the KYC status call fails (for example a transient network error or
+    // an older backend), fall back to the store check instead of surfacing the
+    // raw "Route not found" error on the seller entry screen.
+    final application = kycAsync.value?.application;
+    // Drafts, applications under review, information requests and
+    // rejections all live on the verification route. Navigate there instead of
+    // embedding the wizard so its local state is never rebuilt by this gate's
+    // provider.
+    if (application != null && application.status != KycStatus.verified) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) context.go('/seller/verification');
+      });
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    return WAsyncView<MyStore?>(
       value: storeAsync,
       onRetry: () => ref.invalidate(myStoreProvider),
       builder: (context, store) {
-        if (store == null) return const _BecomeSellerView();
+        if (store == null) {
+          return _BecomeSellerView(
+            hasStorePendingVerification: false,
+            applicationVerified: application?.status == KycStatus.verified,
+          );
+        }
+        if (!store.isVerified) {
+          // Legacy seller record created before KYC: keep them out of the
+          // dashboard until the verification flow is completed.
+          return _BecomeSellerView(
+            hasStorePendingVerification: true,
+            applicationVerified: false,
+          );
+        }
         return SellerDashboard(store: store);
       },
     );
@@ -51,7 +90,13 @@ class SellerGateScreen extends ConsumerWidget {
 
 /// Pre-filled "become a seller" pitch for signed-in buyers without a store.
 class _BecomeSellerView extends ConsumerWidget {
-  const _BecomeSellerView();
+  const _BecomeSellerView({
+    this.hasStorePendingVerification = false,
+    this.applicationVerified = false,
+  });
+
+  final bool hasStorePendingVerification;
+  final bool applicationVerified;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -128,9 +173,15 @@ class _BecomeSellerView extends ConsumerWidget {
                   SizedBox(
                     height: 52,
                     child: FilledButton.icon(
-                      onPressed: () => context.go('/seller/create-store'),
-                      icon: const Icon(Icons.storefront_outlined),
-                      label: Text(context.tr('seller.becomeSeller')),
+                      onPressed: () => context.push('/seller/verification'),
+                      icon: const Icon(Icons.verified_user_outlined),
+                      label: Text(
+                        hasStorePendingVerification
+                            ? 'Complete Seller Verification'
+                            : applicationVerified
+                            ? 'View Seller Verification'
+                            : 'Become a Seller',
+                      ),
                     ),
                   ),
                 ],

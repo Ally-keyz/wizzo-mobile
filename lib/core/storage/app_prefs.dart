@@ -24,6 +24,7 @@ class AppPrefs {
   static const _kNotifySystem = 'wizzo_notify_system';
   static const _kCurrency = 'wizzo_currency';
   static const _kCookieConsent = 'wizzo_cookie_consent';
+  static const _kKycStepPrefix = 'wizzo_kyc_step_';
 
   static Future<SharedPreferences> get _instance async {
     return _prefs ??= await SharedPreferences.getInstance();
@@ -60,6 +61,23 @@ class AppPrefs {
     await p.remove(_kAccessToken);
     await p.remove(_kRefreshToken);
     await p.remove(_kUser);
+  }
+
+  // ---- Seller verification (KYC) step ------------------------------------
+  /// Last wizard step opened for [applicationId]; the authoritative draft,
+  /// documents and status still live on the server.
+  static Future<int?> kycStep(String applicationId) async {
+    final value = (await _instance).getInt('$_kKycStepPrefix$applicationId');
+    if (value != null && value >= 1 && value <= 5) return value;
+    return null;
+  }
+
+  static Future<void> setKycStep(String applicationId, int step) async {
+    await (await _instance).setInt('$_kKycStepPrefix$applicationId', step);
+  }
+
+  static Future<void> clearKycStep(String applicationId) async {
+    await (await _instance).remove('$_kKycStepPrefix$applicationId');
   }
 
   // ---- UI preferences ---------------------------------------------------

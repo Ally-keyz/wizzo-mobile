@@ -3,7 +3,13 @@ import '../../../core/utils/formatters.dart';
 enum NotificationType { order, chat, promo, system }
 
 /// The kind of screen a notification should open when tapped.
-enum NotificationTargetKind { conversation, order, store, product }
+enum NotificationTargetKind {
+  conversation,
+  order,
+  store,
+  product,
+  sellerVerification,
+}
 
 class NotificationTarget {
   const NotificationTarget(this.kind, this.id);
@@ -42,6 +48,14 @@ class AppNotification {
   /// came from, and a chat notice carries the sender, so the most specific
   /// identifier has to win.
   NotificationTarget? get target {
+    final dataType = _field('type');
+    if (dataType == 'seller_verification' ||
+        _field('target') == '/seller/verification') {
+      return const NotificationTarget(
+        NotificationTargetKind.sellerVerification,
+        '',
+      );
+    }
     final conversationId = _field('conversationId');
     if (conversationId != null) {
       return NotificationTarget(

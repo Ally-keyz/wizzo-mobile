@@ -173,8 +173,9 @@ final categoryProductsProvider = FutureProvider.family<List<Product>, String>((
   return ref.watch(catalogRepositoryProvider).categoryProducts(slug, limit: 24);
 });
 
-/// Seller profile page.
-final sellerProvider = FutureProvider.family<Seller, String>((
+/// Seller profile page. Auto-disposed so returning to a shop later picks up
+/// fresh follower counts, ratings and verification status.
+final sellerProvider = FutureProvider.autoDispose.family<Seller, String>((
   ref,
   storeSlug,
 ) async {
@@ -182,14 +183,12 @@ final sellerProvider = FutureProvider.family<Seller, String>((
 });
 
 /// Products by a given seller (store slug).
-final sellerProductsProvider = FutureProvider.family<List<Product>, String>((
-  ref,
-  storeSlug,
-) {
-  return ref
-      .watch(catalogRepositoryProvider)
-      .sellerProducts(storeSlug, limit: 24);
-});
+final sellerProductsProvider =
+    FutureProvider.autoDispose.family<List<Product>, String>((ref, storeSlug) {
+      return ref
+          .watch(catalogRepositoryProvider)
+          .sellerProducts(storeSlug, limit: 24);
+    });
 
 /// Search-as-you-type products.
 final searchResultsProvider = FutureProvider.family<List<Product>, String>((

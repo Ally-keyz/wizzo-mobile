@@ -923,13 +923,16 @@ class _DealsSectionState extends ConsumerState<_DealsSection> {
     final active = _current.clamp(0, count - 1);
     return Padding(
       padding: const EdgeInsets.only(top: 10),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      // Wrap instead of Row so an unexpectedly long deals list can never
+      // overflow the carousel on narrow screens.
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 6,
+        runSpacing: 6,
         children: List.generate(count, (i) {
           final isActive = i == active;
           return AnimatedContainer(
             duration: const Duration(milliseconds: 250),
-            margin: const EdgeInsets.symmetric(horizontal: 3),
             width: isActive ? 20 : 7,
             height: 7,
             decoration: BoxDecoration(

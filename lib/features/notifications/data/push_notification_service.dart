@@ -272,6 +272,13 @@ class PushNotificationService {
       return raw == null || raw.isEmpty ? null : raw;
     }
 
+    final dataType = value('type');
+    if (dataType == 'seller_verification' ||
+        value('target') == '/seller/verification') {
+      _pushRoute('/seller/verification');
+      return;
+    }
+
     final conversationId = value('conversationId');
     final orderId = value('orderId');
     final productId = value('productId');

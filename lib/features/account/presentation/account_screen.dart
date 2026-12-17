@@ -62,7 +62,7 @@ class AccountScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 22),
-          _sellingSection(context),
+          _sellingSection(context, user),
           const SizedBox(height: 22),
           _menuGroup(
             context,
@@ -248,8 +248,13 @@ class AccountScreen extends ConsumerWidget {
 
   Widget _statsRow(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final isSeller = ref.read(authControllerProvider).user?.isSeller == true;
     final stats = [
-      (context.tr('account.myItems'), '0', () => context.go('/seller')),
+      (
+        context.tr('account.myItems'),
+        '0',
+        () => context.go(isSeller ? '/seller' : '/seller/verification'),
+      ),
       (
         context.tr('account.favourites'),
         '0',
@@ -316,8 +321,13 @@ class AccountScreen extends ConsumerWidget {
     );
   }
 
-  Widget _sellingSection(BuildContext context) {
+  Widget _sellingSection(BuildContext context, User? user) {
     final theme = Theme.of(context);
+    // Buyers and unverified applicants go straight to seller verification;
+    // verified sellers go to their dashboard/gate.
+    final sellingRoute = user?.isSeller == true
+        ? '/seller'
+        : '/seller/verification';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -346,22 +356,27 @@ class AccountScreen extends ConsumerWidget {
               _MenuItem(
                 Icons.inventory_2_outlined,
                 context.tr('account.myItems'),
-                () => context.go('/seller'),
+                () => context.go(sellingRoute),
               ),
               _MenuItem(
                 Icons.storefront_outlined,
                 context.tr('account.mySelling'),
-                () => context.go('/seller'),
+                () => context.go(sellingRoute),
+              ),
+              _MenuItem(
+                Icons.verified_user_outlined,
+                'Seller Verification',
+                () => context.push('/seller/verification'),
               ),
               _MenuItem(
                 Icons.dashboard_outlined,
                 context.tr('account.sellerDashboard'),
-                () => context.go('/seller'),
+                () => context.go(sellingRoute),
               ),
               _MenuItem(
                 Icons.account_balance_wallet_outlined,
                 context.tr('account.sellerFunds'),
-                () => context.go('/seller'),
+                () => context.go(sellingRoute),
               ),
               _MenuItem(
                 Icons.receipt_outlined,

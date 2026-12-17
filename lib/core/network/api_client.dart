@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -80,6 +81,100 @@ class ApiClient {
     return _send('DELETE', uri, body: body, headers: headers);
   }
 
+  /// Uploads a multipart file (e.g. a private KYC document) with the same
+  /// Bearer auth and single 401-refresh retry as JSON requests. A fresh
+  /// [http.MultipartRequest] is built for each attempt so retries are safe.
+  Future<dynamic> postMultipart(
+    String path, {
+    required Map<String, String> fields,
+    required String fieldName,
+    required List<int> bytes,
+    required String filename,
+    Map<String, String>? headers,
+  }) async {
+    final uri = Uri.parse('$baseUrl$path');
+
+    Future<http.Response> perform() async {
+      final token = await onAccessToken?.call();
+      final request = http.MultipartRequest('POST', uri);
+      request.headers['Accept'] = 'application/json';
+      if (token != null && token.isNotEmpty) {
+        request.headers['Authorization'] = 'Bearer $token';
+      }
+      if (headers != null) request.headers.addAll(headers);
+      request.fields.addAll(fields);
+      request.files.add(
+        http.MultipartFile.fromBytes(fieldName, bytes, filename: filename),
+      );
+      return _client
+          .send(request)
+          .then(http.Response.fromStream)
+          .timeout(_timeout);
+    }
+
+    var response = await _guardRequest(perform);
+    if (response.statusCode == 401) {
+      final refreshed = await _tryRefresh();
+      if (refreshed) {
+        response = await _guardRequest(perform);
+      } else {
+        onSessionExpired?.call();
+        throw const ApiException(
+          status: 401,
+          code: 'unauthorized',
+          message: 'Your session has expired. Please sign in again.',
+        );
+      }
+    }
+    return _decode(response);
+  }
+
+  /// Fetches an authorised binary resource (e.g. a private KYC document
+  /// preview) as bytes. Storage URLs never reach the app.
+  Future<Uint8List> getBytes(
+    String path, {
+    Map<String, String>? headers,
+  }) async {
+    final uri = Uri.parse('$baseUrl$path');
+
+    Future<http.Response> perform() async {
+      final token = await onAccessToken?.call();
+      final finalHeaders = <String, String>{
+        'Accept': '*/*',
+        if (token != null && token.isNotEmpty)
+          'Authorization': 'Bearer $token',
+        ...?headers,
+      };
+      return _client.get(uri, headers: finalHeaders).timeout(_timeout);
+    }
+
+    var response = await _guardRequest(perform);
+    if (response.statusCode == 401) {
+      final refreshed = await _tryRefresh();
+      if (refreshed) {
+        response = await _guardRequest(perform);
+      } else {
+        onSessionExpired?.call();
+        throw const ApiException(
+          status: 401,
+          code: 'unauthorized',
+          message: 'Your session has expired. Please sign in again.',
+        );
+      }
+    }
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return response.bodyBytes;
+    }
+    // Reuse the JSON envelope decoder so the caller receives the server's
+    // friendly error message/status instead of raw bytes.
+    _decode(response);
+    throw ApiException(
+      status: response.statusCode,
+      code: 'http_${response.statusCode}',
+      message: 'Could not load the document (${response.statusCode}).',
+    );
+  }
+
   Future<dynamic> _send(
     String method,
     Uri uri, {
@@ -142,6 +237,12 @@ class ApiClient {
           .timeout(_timeout),
       _ => throw UnsupportedError(method),
     };
+    return _guardRequest(call);
+  }
+
+  Future<http.Response> _guardRequest(
+    Future<http.Response> Function() call,
+  ) async {
     try {
       return await call();
     } on TimeoutException {
@@ -152,9 +253,9 @@ class ApiClient {
       );
     } on http.ClientException {
       throw const ApiException(
-        status:0,
-        code:'network',
-        message:'Could not reach the server. Check your connection.',
+        status: 0,
+        code: 'network',
+        message: 'Could not reach the server. Check your connection.',
       );
     }
   }

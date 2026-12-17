@@ -69,9 +69,9 @@
 		</array>
 		<!-- Permission usage descriptions (App Store review requires these). -->
 		<key>NSCameraUsageDescription</key>
-		<string>Wizzo uses the camera to take product photos or a profile picture for your store.</string>
+		<string>Wizzo uses the camera to take product photos, a profile picture for your store, and your seller verification selfie and identity documents.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Wizzo accesses your photo library so you can pick product images and profile pictures.</string>
+		<string>Wizzo accesses your photo library so you can pick product images, profile pictures, and identity documents for seller verification.</string>
 		<key>NSMicrophoneUsageDescription</key>
 		<string>Wizzo uses the microphone when recording product videos.</string>
 		<key>NSLocationWhenInUseUsageDescription</key>

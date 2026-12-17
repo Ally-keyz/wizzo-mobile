@@ -172,12 +172,26 @@ class CatalogRepository {
     return _productList(data);
   }
 
-  Future<void> followSeller(String sellerId) async {
-    await _api.post('/sellers/$sellerId/follow');
+  Future<({bool following, int followersCount})> followSeller(
+    String sellerId,
+  ) async {
+    final data = await _api.post('/sellers/$sellerId/follow');
+    return _followState(data);
   }
 
-  Future<void> unfollowSeller(String sellerId) async {
-    await _api.delete('/sellers/$sellerId/follow');
+  Future<({bool following, int followersCount})> unfollowSeller(
+    String sellerId,
+  ) async {
+    final data = await _api.delete('/sellers/$sellerId/follow');
+    return _followState(data);
+  }
+
+  ({bool following, int followersCount}) _followState(dynamic data) {
+    final map = data is Map ? data : const {};
+    return (
+      following: map['following'] == true,
+      followersCount: (map['followersCount'] as num?)?.toInt() ?? 0,
+    );
   }
 
   // -- Deals -----------------------------------------------------------------

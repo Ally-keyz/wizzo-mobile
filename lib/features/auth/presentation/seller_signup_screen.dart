@@ -194,7 +194,9 @@ class _SellerSignUpScreenState extends ConsumerState<SellerSignUpScreen> {
           .read(authControllerProvider.notifier)
           .verifyEmailOtp(_email.text, code);
       if (mounted) {
-        context.go('/home');
+        // Account created and email confirmed — continue into the seller
+        // verification application instead of the buyer home screen.
+        context.go('/seller/verification');
       }
     } catch (e) {
       if (mounted) {
@@ -253,50 +255,40 @@ class _SellerSignUpScreenState extends ConsumerState<SellerSignUpScreen> {
     };
   }
 
-  Widget _typeCard(
-    ColorScheme scheme,
-    bool individual,
-    String label,
-    IconData icon,
-  ) {
+  Widget _typeCard(bool individual, String label, IconData icon) {
     final selected = _individual == individual;
-    return InkWell(
-      onTap: () => setState(() {
-        _individual = individual;
-        _error = null;
-      }),
+    // Borderless pill-style choice: inactive = light gray, active = light yellow.
+    final background = selected
+        ? const Color(0xFFFFF4C2)
+        : const Color(0xFFF1F2F4);
+    final foreground = selected
+        ? const Color(0xFF1F1F1F)
+        : const Color(0xFF52525B);
+    return Material(
+      color: background,
       borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
-        decoration: BoxDecoration(
-          color: selected ? scheme.primaryContainer : scheme.surface,
-          border: Border.all(
-            color: selected ? scheme.primary : scheme.outlineVariant,
-            width: 1.5,
-          ),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              size: 20,
-              color: selected
-                  ? scheme.onPrimaryContainer
-                  : scheme.onSurfaceVariant,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: selected
-                    ? scheme.onPrimaryContainer
-                    : scheme.onSurfaceVariant,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => setState(() {
+          _individual = individual;
+          _error = null;
+        }),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+          child: Column(
+            children: [
+              Icon(icon, size: 20, color: foreground),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: foreground,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -384,7 +376,6 @@ class _SellerSignUpScreenState extends ConsumerState<SellerSignUpScreen> {
                           children: [
                             Expanded(
                               child: _typeCard(
-                                scheme,
                                 true,
                                 context.tr('auth.seller.individual'),
                                 Icons.person_outline,
@@ -393,7 +384,6 @@ class _SellerSignUpScreenState extends ConsumerState<SellerSignUpScreen> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: _typeCard(
-                                scheme,
                                 false,
                                 context.tr('auth.seller.business'),
                                 Icons.store_outlined,
