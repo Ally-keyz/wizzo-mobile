@@ -37,7 +37,17 @@ target 'Runner' do
 end
 
 post_install do |installer|
+  # Xcode 27+ / SDK 27 rejects pod targets whose deployment target is below
+  # 15.0 (many plugins still declare iOS 9–14 in their podspecs). The Runner
+  # project and AppFrameworkInfo.plist are already on 15.0; force every Pods
+  # target up to the same floor so archive validation passes.
+  installer.pods_project.build_configurations.each do |config|
+    config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+  end
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+    end
   end
 end

@@ -23,7 +23,12 @@ Fixed in this repo:
   `xcode-project use-profiles` and before the archive.
 - Removed the hard-coded `iPhone Developer` identity from
   `ios/Runner.xcodeproj/project.pbxproj`.
-- Raised the iOS deployment target to **15.0** (Xcode/Flutter minimum).
+- Raised the iOS deployment target to **15.0** in the Runner project,
+  `AppFrameworkInfo.plist` and the Podfile. The Podfile's `post_install` hook
+  also forces every CocoaPods target to `15.0`, because Xcode 27+ rejects pod
+  targets that still declare iOS 9–14 (the archive would otherwise fail with
+  `The iOS deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 13.0,
+  but the range of supported deployment target versions is 15.0 to 27.2.x`).
 - Kept CocoaPods (`ios/Podfile`) and added an explicit `pod install` step; the
   project is **not** migrated to Swift Package Manager, so removing the Podfile
   would break the build.
@@ -202,6 +207,7 @@ for a new store version, the name (`1.5.0+45`).
 | `401 ... Authentication credentials are missing or invalid` | The Key ID and the `.p8` do not belong together (Apple names the file `AuthKey_<KEY_ID>.p8` — they must match), the key was revoked, the Issuer ID is from another team, or a value has quotes/whitespace. Check the "Inspect App Store Connect credentials" step: brackets must be tight, `p8 chars` above ~200. |
 | `The provided entity includes an attribute with a value that has already been used` | The build number was already uploaded. Bump it in `pubspec.yaml`. |
 | `Invalid Bundle. The bundle at ... does not support the minimum OS Version` | Deployment target must stay at 15.0 in the Xcode project and `AppFrameworkInfo.plist`. |
+| `The iOS deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 13.0, but the range of supported deployment target versions is 15.0 to 27.2.x` (in target `...` from project `Pods`) | Xcode 27+ rejects pod targets with old deployment targets. Keep the `post_install` hook in `ios/Podfile` that sets `IPHONEOS_DEPLOYMENT_TARGET = '15.0'` on every Pods target and project config; `pod install` regenerates `Pods.xcodeproj` on each Codemagic run. |
 | `Provisioning profile ... doesn't include signing certificate` | `keychain add-certificates` did not run or imported the wrong certificate. |
 | `Skip publishing to App Store Connect: no IPAs or PKGs found` | No `.ipa` reached the artifact list, so there was nothing to upload. The "Verify IPA artifact" step now prints `build/ios` and fails the build when the export produced no IPA. Also confirm the run used **this** YAML workflow: *Start new build → Wizzo Market iOS – App Store*. A build configured in the Flutter Workflow Editor ignores `codemagic.yaml` (and its `publishing` block) completely. |
 | `422: Another build is in review. - Another build in the same train is already in beta review.` | The upload worked; a **different build of the same version** is still in beta review, and Apple allows only one per version ("train"). Wait for it to finish, or expire it in App Store Connect → TestFlight → the build → **Expire Build**. The workflow now sets `expire_build_submitted_for_review: true`, which does this automatically on the next run. The build that was just uploaded is already processed, so it can be submitted manually instead of rebuilding — but re-running the workflow would re-upload the same build number and fail with *"bundle version must be higher"*, so bump `pubspec.yaml` first. |
