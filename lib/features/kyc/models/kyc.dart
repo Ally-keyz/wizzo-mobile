@@ -113,6 +113,9 @@ class KycApplication {
     required this.phone,
     required this.country,
     required this.address,
+    required this.city,
+    required this.state,
+    required this.postalCode,
     required this.shopName,
     required this.sellerType,
     this.idType,
@@ -139,6 +142,9 @@ class KycApplication {
   final String phone;
   final String country;
   final String address;
+  final String city;
+  final String state;
+  final String postalCode;
   final String shopName;
   final String sellerType;
   final String? idType;
@@ -178,6 +184,9 @@ class KycApplication {
       phone: phone,
       country: country,
       address: address,
+      city: city,
+      state: state,
+      postalCode: postalCode,
       shopName: shopName,
       sellerType: sellerType,
       idType: idType,
@@ -214,6 +223,9 @@ class KycApplication {
       phone: (json['phone'] ?? '').toString(),
       country: (json['country'] ?? '').toString(),
       address: (json['address'] ?? '').toString(),
+      city: (json['city'] ?? '').toString(),
+      state: (json['state'] ?? '').toString(),
+      postalCode: (json['postalCode'] ?? json['zipCode'] ?? '').toString(),
       shopName: (json['shopName'] ?? '').toString(),
       sellerType: (json['sellerType'] ?? 'individual').toString(),
       idType: json['idType']?.toString(),

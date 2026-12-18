@@ -45,6 +45,38 @@ class AppConfig {
   static const double defaultLatitude = -1.9441;
   static const double defaultLongitude = 30.0619;
 
+  /// Google OAuth client IDs for Google Sign-In (Google Cloud Console).
+  ///
+  /// These are public OAuth client identifiers (they must ship inside the app,
+  /// exactly like google-services.json), NOT secrets — so they are compiled in
+  /// below to guarantee Google Sign-In works in every build. They can still be
+  /// overridden at build time if the credentials are ever rotated:
+  ///   flutter build apk --release \
+  ///     --dart-define=GOOGLE_ANDROID_CLIENT_ID=... \
+  ///     --dart-define=GOOGLE_SERVER_CLIENT_ID=...
+  ///
+  /// On Android the app is identified by package name + signing-key SHA-1 and
+  /// uses `serverClientId` to request an ID token. `serverClientId` MUST be the
+  /// OAuth Web client id so the tokens are issued for the audience the
+  /// backend's `/auth/google` verifies. On iOS, `clientId` must be the iOS
+  /// OAuth client id; when empty the plugin falls back to the
+  /// GoogleService-Info.plist bundled at build time.
+  static const String googleAndroidClientId = String.fromEnvironment(
+    'GOOGLE_ANDROID_CLIENT_ID',
+    defaultValue:
+        '953421637514-ohh0fj36g97d9lg7s7ogf18ricb0bvil.apps.googleusercontent.com',
+  );
+  static const String googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+    defaultValue:
+        '953421637514-1p9054rkqo9t5onpi0j8tbab0jmvq75l.apps.googleusercontent.com',
+  );
+  static const String googleIosClientId = String.fromEnvironment(
+    'GOOGLE_IOS_CLIENT_ID',
+    defaultValue:
+        '953421637514-ljtnr7la06vgdpsr8o36s7mhbk928vus.apps.googleusercontent.com',
+  );
+
   static const String currencyCode = 'RWF';
   static const String webUrl = 'https://wizzomarketplace.com';
   static const String supportEmail = 'support@wizzo.com';

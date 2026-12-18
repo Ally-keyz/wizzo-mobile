@@ -505,6 +505,9 @@ class _KycStepOneState extends ConsumerState<KycStepOne> {
   late final TextEditingController _email;
   late final TextEditingController _phone;
   late final TextEditingController _address;
+  late final TextEditingController _city;
+  late final TextEditingController _state;
+  late final TextEditingController _postalCode;
   late final TextEditingController _shopName;
   late String _country;
   late String _sellerType;
@@ -521,6 +524,9 @@ class _KycStepOneState extends ConsumerState<KycStepOne> {
     _email = TextEditingController(text: app.email);
     _phone = TextEditingController(text: app.phone);
     _address = TextEditingController(text: app.address);
+    _city = TextEditingController(text: app.city);
+    _state = TextEditingController(text: app.state);
+    _postalCode = TextEditingController(text: app.postalCode);
     _shopName = TextEditingController(text: app.shopName);
     _country = app.country.trim();
     _sellerType = app.sellerType;
@@ -532,6 +538,9 @@ class _KycStepOneState extends ConsumerState<KycStepOne> {
     _email.dispose();
     _phone.dispose();
     _address.dispose();
+    _city.dispose();
+    _state.dispose();
+    _postalCode.dispose();
     _shopName.dispose();
     super.dispose();
   }
@@ -560,7 +569,16 @@ class _KycStepOneState extends ConsumerState<KycStepOne> {
     }
     if (_country.trim().isEmpty) errors['country'] = 'Select your country.';
     if (_address.text.trim().length < 3) {
-      errors['address'] = 'Enter your address.';
+      errors['address'] = 'Enter your street address.';
+    }
+    if (_city.text.trim().isEmpty) {
+      errors['city'] = 'Enter your city.';
+    }
+    if (_state.text.trim().isEmpty) {
+      errors['state'] = 'Enter your state.';
+    }
+    if (_postalCode.text.trim().isEmpty) {
+      errors['postalCode'] = 'Enter your ZIP code.';
     }
     if (_shopName.text.trim().length < 2) {
       errors['shopName'] = 'Enter your shop name.';
@@ -602,6 +620,9 @@ class _KycStepOneState extends ConsumerState<KycStepOne> {
         'phone': _phone.text.trim(),
         'country': _country.trim(),
         'address': _address.text.trim(),
+        'city': _city.text.trim(),
+        'state': _state.text.trim(),
+        'postalCode': _postalCode.text.trim(),
         'shopName': _shopName.text.trim(),
         'sellerType': _sellerType,
       });
@@ -713,20 +734,67 @@ class _KycStepOneState extends ConsumerState<KycStepOne> {
         ),
         const SizedBox(height: 14),
         WrappedField(
-          label: 'Address',
+          label: 'Street address',
           child: TextField(
             controller: _address,
             textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.next,
             minLines: 2,
             maxLines: 3,
             onChanged: (_) => _clearError('address'),
             decoration: InputDecoration(
-              hintText: 'Street, city, postal code',
+              hintText: 'Street, building, house number',
               errorText: _errors['address'],
               prefixIcon: const Padding(
                 padding: EdgeInsets.only(bottom: 22),
                 child: Icon(Icons.location_on_outlined, size: 20),
               ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        WrappedField(
+          label: 'City',
+          child: TextField(
+            controller: _city,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.next,
+            onChanged: (_) => _clearError('city'),
+            decoration: InputDecoration(
+              hintText: 'Kigali',
+              errorText: _errors['city'],
+              prefixIcon: const Icon(Icons.location_city_outlined, size: 20),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        WrappedField(
+          label: 'State',
+          child: TextField(
+            controller: _state,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.next,
+            onChanged: (_) => _clearError('state'),
+            decoration: InputDecoration(
+              hintText: 'Kigali City',
+              errorText: _errors['state'],
+              prefixIcon: const Icon(Icons.map_outlined, size: 20),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        WrappedField(
+          label: 'ZIP code',
+          child: TextField(
+            controller: _postalCode,
+            keyboardType: TextInputType.streetAddress,
+            textCapitalization: TextCapitalization.characters,
+            textInputAction: TextInputAction.next,
+            onChanged: (_) => _clearError('postalCode'),
+            decoration: InputDecoration(
+              hintText: '00000',
+              errorText: _errors['postalCode'],
+              prefixIcon: const Icon(Icons.markunread_mailbox_outlined, size: 20),
             ),
           ),
         ),

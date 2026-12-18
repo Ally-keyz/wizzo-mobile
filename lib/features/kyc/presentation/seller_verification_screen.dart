@@ -48,6 +48,9 @@ int _deriveStep(KycApplication app) {
       isValidKycPhone(app.phone) &&
       app.country.trim().isNotEmpty &&
       app.address.trim().length >= 3 &&
+      app.city.trim().isNotEmpty &&
+      app.state.trim().isNotEmpty &&
+      app.postalCode.trim().isNotEmpty &&
       app.shopName.trim().length >= 2 &&
       app.sellerType.isNotEmpty;
   if (!stepOneComplete) return 1;

@@ -189,14 +189,48 @@ Artifacts: `build/ios/ipa/*.ipa`, `build/ios/ipa/*.pkg`,
 `pubspec.yaml` is the single source of truth:
 
 ```yaml
-version: 1.4.15+56   # 1.4.15 = version name, 56 = build number
+version: 1.4.15+58   # 1.4.15 = version name, 58 = build number
 ```
 
-App Store Connect rejects a build number that was already uploaded for the same
-version. For every new upload bump the number (`1.4.15+57`, `1.4.15+58`, …) and,
-for a new store version, the name (`1.5.0+45`).
+App Store Connect rejects a build number that was already uploaded or released
+for the same version. For every new upload bump the number (`1.4.15+59`, …) and,
+for a new store version, the name (`1.5.0+59`).
 
-## 5. If the build fails again
+## 5. App installs from the App Store but closes immediately on launch
+
+Symptom: the build is accepted and installs, the icon opens to a black/launch
+screen and the app terminates. On a device the crash/console log reports that
+the `UIScene` life cycle is required.
+
+Cause: the workflow uses `xcode: latest` (Xcode 27 / iOS 27 SDK). Beginning with
+the iOS 27 SDK, Apple refuses to launch UIKit apps that have not adopted the
+`UIScene` lifecycle, and Flutter 3.38.5 does **not** auto-migrate a custom
+`AppDelegate`. Build 1.4.15+56 shipped without the migration, so it is killed at
+launch on iOS 27.
+
+Fixed in this repo (keep these when touching the iOS native entry point):
+
+- `ios/Runner/Info.plist` declares `UIApplicationSceneManifest` with
+  `UISceneDelegateClassName = FlutterSceneDelegate` and
+  `UISceneStoryboardFile = Main`.
+- `ios/Runner/AppDelegate.swift` conforms to `FlutterImplicitEngineDelegate` and
+  registers `GeneratedPluginRegistrant` in
+  `didInitializeImplicitFlutterEngine(_:)` instead of
+  `didFinishLaunchingWithOptions`.
+
+The fix requires a **new build** (currently `1.4.15+58`; any build number above
+56 works): upload it, submit it for review, and remove/supersede the broken
+1.4.15+56 release. To verify an IPA before uploading:
+
+```bash
+unzip -p build/ios/ipa/wizzo_market.ipa Payload/Runner.app/Info.plist \
+  | plutil -p - | grep -A12 UIApplicationSceneManifest
+```
+
+The key must be present in the built app's `Info.plist`. See Flutter's guide:
+<https://docs.flutter.dev/release/breaking-changes/uiscenedelegate>.
+
+## 6. If the build fails again
 
 | Log message | Fix |
 |---|---|
@@ -224,7 +258,7 @@ for a new store version, the name (`1.5.0+45`).
 | "Load Firebase configuration" fails: `IOS_FIREBASE_SECRET is empty` | The Firebase plist secret is not set. Add `IOS_FIREBASE_SECRET` (base64 of `ios/Runner/GoogleService-Info.plist`) to the `apple store` group, then rebuild. |
 | Build succeeds but push notifications never arrive | `GoogleService-Info.plist` was not bundled or was invalid. It must be registered under Runner → Copy Bundle Resources (it is in this repo), and `IOS_FIREBASE_SECRET` must decode to a valid plist — check the step's `plutil -lint` output. |
 
-## 6. After the upload
+## 7. After the upload
 
 1. Wait for App Store Connect processing (10–30 min). If Apple emails an
    "Invalid Binary" warning, fix it and upload a new build number.

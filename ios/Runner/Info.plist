@@ -45,6 +45,31 @@
 		<true/>
 		<key>UIApplicationSupportsIndirectInputEvents</key>
 		<true/>
+		<!-- UIScene lifecycle. Required by Apple for apps built with the iOS 27
+		     SDK (Xcode 27+); without this manifest the App Store build installs
+		     but immediately closes on launch. FlutterSceneDelegate forwards the
+		     scene events to Flutter and its plugins. -->
+		<key>UIApplicationSceneManifest</key>
+		<dict>
+			<key>UIApplicationSupportsMultipleScenes</key>
+			<false/>
+			<key>UISceneConfigurations</key>
+			<dict>
+				<key>UIWindowSceneSessionRoleApplication</key>
+				<array>
+					<dict>
+						<key>UISceneClassName</key>
+						<string>UIWindowScene</string>
+						<key>UISceneDelegateClassName</key>
+						<string>FlutterSceneDelegate</string>
+						<key>UISceneConfigurationName</key>
+						<string>flutter</string>
+						<key>UISceneStoryboardFile</key>
+						<string>Main</string>
+					</dict>
+				</array>
+			</dict>
+		</dict>
 		<key>UIStatusBarHidden</key>
 		<false/>
 		<!-- Languages the app ships (assets/l10n). Lets iOS report the app as
@@ -81,9 +106,23 @@
 		     for when-in-use access (ITMS-90683). -->
 		<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 		<string>Wizzo uses your location to show nearby sellers and delivery areas on the map. Location is only accessed while you are using the app.</string>
-		<!-- Google Sign-In was removed from the app, so no custom URL scheme is
-		     registered here. Add the reversed iOS OAuth client id back only if
-		     Google login is reintroduced. -->
+		<!-- Google Sign-In (iOS OAuth client for app.wizzo.wizzoMarket). The
+		     reversed client id is the URL scheme Google redirects back to. -->
+		<key>GIDClientID</key>
+		<string>953421637514-ljtnr7la06vgdpsr8o36s7mhbk928vus.apps.googleusercontent.com</string>
+		<key>GIDServerClientID</key>
+		<string>953421637514-1p9054rkqo9t5onpi0j8tbab0jmvq75l.apps.googleusercontent.com</string>
+		<key>CFBundleURLTypes</key>
+		<array>
+			<dict>
+				<key>CFBundleTypeRole</key>
+				<string>Editor</string>
+				<key>CFBundleURLSchemes</key>
+				<array>
+					<string>com.googleusercontent.apps.953421637514-ljtnr7la06vgdpsr8o36s7mhbk928vus</string>
+				</array>
+			</dict>
+		</array>
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
 		<!-- Lets the system wake the app for silent Firebase data messages.
