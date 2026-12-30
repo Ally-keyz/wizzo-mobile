@@ -1222,5 +1222,42 @@
     "count": "{{count}} ibicuruzwa byakoreshejwe",
     "sellerNoticeTitle": "Itangazo ry igicuruzwa cyakoreshejwe",
     "sellerNotice": "Iki gicuruzwa kizagaragara ku isoko ry ibicuruzwa byakoreshejwe. Imiterere yashyizwe kuri {{condition}}."
+  },
+  "imageSearch": {
+    "title": "Shakisha n'ifoto",
+    "hint": "Fata cyangwa ohereza ifoto kugira ngo ubone ibicuruzwa bisa n'ibyo.",
+    "takePhoto": "Fata Ifoto",
+    "chooseFromGallery": "Hitamo muri Galeri",
+    "permissionCamera": "Koresha kamera ntibyemewe. Yemerere mu igenamiterere cyangwa hitamo ifoto muri galeri.",
+    "permissionGallery": "Koresha galeri ntibyemewe. Yemerere mu igenamiterere cyangwa fata ifoto.",
+    "pickerFailed": "Ntibishobotse gufungura guhitamo. Ongera ugerageze.",
+    "resultsTitle": "Ibicuruzwa bisa",
+    "searching": "Turashakisha ibicuruzwa bisa…",
+    "searchedWithImage": "Byashakishijwe n'ifoto",
+    "resultsCount": "Ibisubizo {count}",
+    "adminTestOnly": "Uburyo bwo kugerageza admin",
+    "searchAnother": "Shakisha iyindi foto",
+    "loadMore": "Reba ibindi",
+    "filters": {
+      "country": "Igihugu",
+      "price": "Igiciro",
+      "nearbySellers": "Abacuruzi bari hafi",
+      "allCountries": "Ibihugu byose",
+      "anyPrice": "Igiciro cyose",
+      "underAmount": "Munsi ya {amount}",
+      "overAmount": "Hejuru ya {amount}"
+    },
+    "chooseCountry": "Hitamo igihugu",
+    "choosePrice": "Hitamo igiciro",
+    "locationFailed": "Ntibishobotse kubona aho uri. Ongera ugerageze.",
+    "disabledTitle": "Gushakisha ifoto ntibirabikora",
+    "disabledHint": "Gushakisha ifoto byafunzwe. Urashobora kwifashisha gushakisha mu magambo.",
+    "failedTitle": "Ntibishobotse gusesengura iyi foto",
+    "failedHint": "Hari ikitagenze neza. Ongera ugerageze.",
+    "rateLimited": "Ubushakashatsi bwinshi. Tegereza akanya hanyuma ugerageze.",
+    "emptyTitle": "Nta bicuruzwa bisa byabonetse",
+    "emptyHint": "Gerageza ifoto isobanutse neza yibanda ku gicuruzwa cyangwa ukureho amafilter.",
+    "noImageTitle": "Shakisha n'ifoto",
+    "noImageHint": "Hitamo ifoto urebe ibicuruzwa bisa."
   }
 }

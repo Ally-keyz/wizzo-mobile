@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/w_widgets.dart';
 import '../../catalog/providers/catalog_providers.dart';
+import '../../catalog/presentation/image_search_sheet.dart';
 import '../../catalog/presentation/product_shelf.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
@@ -66,6 +67,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final searching = !_showTray;
+    final visualAccess = ref.watch(visualSearchAccessProvider).value;
+    final canImageSearch = visualAccess?.canUse ?? false;
 
     return Scaffold(
       appBar: AppBar(
@@ -73,7 +76,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         title: Container(
           height: 42,
           margin: const EdgeInsets.only(right: 12),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.only(left: 12, right: 5),
           decoration: BoxDecoration(
             color: theme.colorScheme.secondaryContainer,
             borderRadius: BorderRadius.circular(12),
@@ -105,15 +108,39 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   onTap: _clear,
                   child: const Icon(Icons.close, size: 18),
                 ),
+              if (canImageSearch) ...[
+                const SizedBox(width: 6),
+                Semantics(
+                  button: true,
+                  label: context.tr('imageSearch.title'),
+                  child: GestureDetector(
+                    onTap: () => startImageSearch(context),
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: Palette.gold,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: const Icon(
+                        Icons.photo_camera_outlined,
+                        size: 18,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
       ),
-      body: searching ? _results() : _tray(context),
+      body: searching ? _results() : _tray(context, canImageSearch),
     );
   }
 
-  Widget _tray(BuildContext context) {
+  Widget _tray(BuildContext context, bool canImageSearch) {
     final theme = Theme.of(context);
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -156,6 +183,63 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ],
         ),
         const SizedBox(height: 24),
+        if (canImageSearch) ...[
+          GestureDetector(
+            onTap: () => startImageSearch(context),
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: theme.colorScheme.outlineVariant),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: Palette.gold,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.photo_camera_outlined,
+                      color: Colors.black,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.tr('imageSearch.title'),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          context.tr('imageSearch.hint'),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(

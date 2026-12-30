@@ -1222,5 +1222,42 @@
     "count": "{{count}} pre-owned listings",
     "sellerNoticeTitle": "Second hand listing",
     "sellerNotice": "This item will appear in the Second Hand marketplace. Condition is set to {{condition}}."
+  },
+  "imageSearch": {
+    "title": "Search by image",
+    "hint": "Take or upload a photo to find visually similar products.",
+    "takePhoto": "Take Photo",
+    "chooseFromGallery": "Choose from Gallery",
+    "permissionCamera": "Camera access was denied. Allow camera access in settings or choose a photo from your gallery.",
+    "permissionGallery": "Gallery access was denied. Allow photo access in settings or take a photo instead.",
+    "pickerFailed": "Could not open the picker. Please try again.",
+    "resultsTitle": "Similar Products",
+    "searching": "Searching for similar products…",
+    "searchedWithImage": "Searched with image",
+    "resultsCount": "{count} results",
+    "adminTestOnly": "Admin test mode",
+    "searchAnother": "Search another image",
+    "loadMore": "Load more",
+    "filters": {
+      "country": "Country",
+      "price": "Price",
+      "nearbySellers": "Nearby Sellers",
+      "allCountries": "All countries",
+      "anyPrice": "Any price",
+      "underAmount": "Under {amount}",
+      "overAmount": "Over {amount}"
+    },
+    "chooseCountry": "Choose country",
+    "choosePrice": "Choose price",
+    "locationFailed": "Couldn't get your location. Please try again.",
+    "disabledTitle": "Visual search is unavailable",
+    "disabledHint": "Image search is currently turned off. You can still use text search.",
+    "failedTitle": "Couldn't search that image",
+    "failedHint": "Something went wrong. Please try again.",
+    "rateLimited": "Too many image searches. Please wait a moment and try again.",
+    "emptyTitle": "No visually similar products found",
+    "emptyHint": "Try a clearer photo with the product centred, or remove some filters.",
+    "noImageTitle": "Search by image",
+    "noImageHint": "Choose a photo to find similar products."
   }
 }

@@ -24,6 +24,7 @@ import '../models/product.dart';
 import '../models/seller.dart';
 import '../providers/catalog_providers.dart';
 import 'nearby_sellers_screen.dart';
+import 'image_search_sheet.dart';
 import 'product_card.dart';
 import 'product_shelf.dart';
 
@@ -168,6 +169,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final userName = ref.watch(authDisplayNameProvider);
     final unreadNotifications =
         ref.watch(notificationsUnreadProvider).value ?? 0;
+    final visualAccess = ref.watch(visualSearchAccessProvider).value;
+    final canImageSearch = visualAccess?.canUse ?? false;
 
     // The home app bar and category strip sit directly on the page canvas.
     return Scaffold(
@@ -221,7 +224,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         title: Row(
           children: [
             Expanded(
-              child: _AppBarSearchField(onTap: () => _openSearch(context)),
+              child: _AppBarSearchField(
+                onTap: () => _openSearch(context),
+                onCameraTap: canImageSearch
+                    ? () => startImageSearch(context)
+                    : null,
+              ),
             ),
           ],
         ),
@@ -431,9 +439,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 /// Compact, non-editable search field that lives in the home app bar. Tapping
 /// it opens the full search screen, exactly like the old full-width field.
 class _AppBarSearchField extends StatelessWidget {
-  const _AppBarSearchField({required this.onTap});
+  const _AppBarSearchField({required this.onTap, this.onCameraTap});
 
   final VoidCallback onTap;
+
+  /// Shows the gold camera button inside the pill when visual search is on.
+  final VoidCallback? onCameraTap;
 
   @override
   Widget build(BuildContext context) {
@@ -449,7 +460,7 @@ class _AppBarSearchField extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         child: Container(
           height: 38,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: EdgeInsets.only(left: 12, right: onCameraTap != null ? 5 : 12),
           decoration: BoxDecoration(
             color: isLight ? scheme.surface : scheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(19),
@@ -469,6 +480,30 @@ class _AppBarSearchField extends StatelessWidget {
                   ),
                 ),
               ),
+              if (onCameraTap != null) ...[
+                const SizedBox(width: 6),
+                Semantics(
+                  button: true,
+                  label: context.tr('imageSearch.title'),
+                  child: GestureDetector(
+                    onTap: onCameraTap,
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: Palette.gold,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.photo_camera_outlined,
+                        size: 16,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

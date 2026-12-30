@@ -1222,5 +1222,42 @@
     "count": "{{count}} matangazo ya mikono ya pili",
     "sellerNoticeTitle": "Tangazo la bidhaa ya mkono wa pili",
     "sellerNotice": "Bidhaa hii itaonekana kwenye soko la mikono ya pili. Hali imewekwa kuwa {{condition}}."
+  },
+  "imageSearch": {
+    "title": "Tafuta kwa picha",
+    "hint": "Piga au pakia picha ili kupata bidhaa zinazofanana kwa muonekano.",
+    "takePhoto": "Piga Picha",
+    "chooseFromGallery": "Chagua kutoka Ghala",
+    "permissionCamera": "Ruhusa ya kamera imekataliwa. Iruhusu kwenye mipangilio au chagua picha kwenye ghala.",
+    "permissionGallery": "Ruhusa ya picha imekataliwa. Iruhusu kwenye mipangilio au piga picha badala yake.",
+    "pickerFailed": "Imeshindikana kufungua kichaguzi. Tafadhali jaribu tena.",
+    "resultsTitle": "Bidhaa Zinazofanana",
+    "searching": "Inatafuta bidhaa zinazofanana…",
+    "searchedWithImage": "Imetafutwa kwa picha",
+    "resultsCount": "Matokeo {count}",
+    "adminTestOnly": "Hali ya jaribio la msimamizi",
+    "searchAnother": "Tafuta picha nyingine",
+    "loadMore": "Pakia zaidi",
+    "filters": {
+      "country": "Nchi",
+      "price": "Bei",
+      "nearbySellers": "Wauzaji wa Karibu",
+      "allCountries": "Nchi zote",
+      "anyPrice": "Bei yoyote",
+      "underAmount": "Chini ya {amount}",
+      "overAmount": "Zaidi ya {amount}"
+    },
+    "chooseCountry": "Chagua nchi",
+    "choosePrice": "Chagua bei",
+    "locationFailed": "Imeshindikana kupata mahali ulipo. Tafadhali jaribu tena.",
+    "disabledTitle": "Utafutaji wa picha haupatikani",
+    "disabledHint": "Utafutaji wa picha umezimwa. Bado unaweza kutumia utafutaji wa maandishi.",
+    "failedTitle": "Imeshindikana kuchambua picha hiyo",
+    "failedHint": "Hitilafu imetokea. Tafadhali jaribu tena.",
+    "rateLimited": "Utafutaji mwingi mno. Tafadhali subiri kidogo kisha ujaribu tena.",
+    "emptyTitle": "Hakuna bidhaa zinazofanana zilizopatikana",
+    "emptyHint": "Jaribu picha iliyo wazi zaidi yenye bidhaa katikati, au ondoa baadhi ya vichujio.",
+    "noImageTitle": "Tafuta kwa picha",
+    "noImageHint": "Chagua picha ili kupata bidhaa zinazofanana."
   }
 }

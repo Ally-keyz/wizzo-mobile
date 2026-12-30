@@ -1222,5 +1222,42 @@
     "count": "{{count}} annonces d occasion",
     "sellerNoticeTitle": "Annonce d occasion",
     "sellerNotice": "Cet article apparaitra dans la marketplace d occasion. L etat est defini sur {{condition}}."
+  },
+  "imageSearch": {
+    "title": "Rechercher par image",
+    "hint": "Prenez ou téléversez une photo pour trouver des produits visuellement similaires.",
+    "takePhoto": "Prendre une photo",
+    "chooseFromGallery": "Choisir dans la galerie",
+    "permissionCamera": "L'accès à l'appareil photo a été refusé. Autorisez-le dans les réglages ou choisissez une photo dans la galerie.",
+    "permissionGallery": "L'accès à la galerie a été refusé. Autorisez-le dans les réglages ou prenez une photo.",
+    "pickerFailed": "Impossible d'ouvrir le sélecteur. Veuillez réessayer.",
+    "resultsTitle": "Produits similaires",
+    "searching": "Recherche de produits similaires…",
+    "searchedWithImage": "Recherché avec une image",
+    "resultsCount": "{count} résultats",
+    "adminTestOnly": "Mode test admin",
+    "searchAnother": "Rechercher une autre image",
+    "loadMore": "Charger plus",
+    "filters": {
+      "country": "Pays",
+      "price": "Prix",
+      "nearbySellers": "Vendeurs à proximité",
+      "allCountries": "Tous les pays",
+      "anyPrice": "Tout prix",
+      "underAmount": "Moins de {amount}",
+      "overAmount": "Plus de {amount}"
+    },
+    "chooseCountry": "Choisir un pays",
+    "choosePrice": "Choisir un prix",
+    "locationFailed": "Impossible d'obtenir votre position. Veuillez réessayer.",
+    "disabledTitle": "La recherche visuelle est indisponible",
+    "disabledHint": "La recherche par image est désactivée. Vous pouvez toujours utiliser la recherche textuelle.",
+    "failedTitle": "Impossible d'analyser cette image",
+    "failedHint": "Une erreur est survenue. Veuillez réessayer.",
+    "rateLimited": "Trop de recherches d'images. Patientez un instant puis réessayez.",
+    "emptyTitle": "Aucun produit visuellement similaire trouvé",
+    "emptyHint": "Essayez une photo plus nette avec le produit centré ou retirez certains filtres.",
+    "noImageTitle": "Rechercher par image",
+    "noImageHint": "Choisissez une photo pour trouver des produits similaires."
   }
 }

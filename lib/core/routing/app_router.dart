@@ -48,6 +48,8 @@ import '../../features/videos/presentation/shorts_feed_screen.dart';
 import '../../features/messages/presentation/messages_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/catalog/models/product.dart';
+import '../../features/catalog/models/image_search.dart';
+import '../../features/catalog/presentation/image_search_results_screen.dart';
 import '../../features/seller/models/supplier.dart';
 import '../../features/seller/presentation/create_store_screen.dart';
 import '../../features/seller/presentation/dropship_picker_screen.dart';
@@ -221,6 +223,14 @@ List<RouteBase> _buildSharedRoutes() => [
     builder: (_, state) => BrowseScreen(slug: state.pathParameters['slug']!),
   ),
   GoRoute(path: '/search', builder: (_, _) => const SearchScreen()),
+  GoRoute(
+    path: '/search/image',
+    builder: (_, state) => ImageSearchResultsScreen(
+      payload: state.extra is ImageSearchPayload
+          ? state.extra! as ImageSearchPayload
+          : null,
+    ),
+  ),
   GoRoute(
     path: '/notifications',
     builder: (_, _) => const NotificationsScreen(),

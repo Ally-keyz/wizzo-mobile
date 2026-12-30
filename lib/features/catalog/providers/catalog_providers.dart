@@ -4,6 +4,7 @@ import '../../../core/network/api_providers.dart';
 
 import '../data/catalog_repository.dart';
 import '../models/deal.dart';
+import '../models/image_search.dart';
 import '../models/product.dart';
 import '../models/seller.dart';
 
@@ -198,4 +199,12 @@ final searchResultsProvider = FutureProvider.family<List<Product>, String>((
   final q = query.trim();
   if (q.isEmpty) return const [];
   return ref.watch(catalogRepositoryProvider).searchProducts(q);
+});
+
+/// Whether the camera icon / image search should be shown for this user
+/// (customers when enabled, admins while test mode is on).
+final visualSearchAccessProvider = FutureProvider<VisualSearchAccess>((
+  ref,
+) async {
+  return ref.watch(catalogRepositoryProvider).visualSearchAccess();
 });

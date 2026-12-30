@@ -1,5 +1,6 @@
 import '../../../core/network/api_client.dart';
 import '../models/deal.dart';
+import '../models/image_search.dart';
 import '../models/product.dart';
 import '../models/seller.dart';
 
@@ -117,6 +118,57 @@ class CatalogRepository {
       query: {'q': q, 'type': 'products', 'limit': limit},
     );
     return _productList(data);
+  }
+
+  // -- Visual (image) search -------------------------------------------------
+  /// Reads the public visual-search flags. When the endpoint doesn't expose
+  /// them (older backend) the camera entry point stays hidden.
+  Future<VisualSearchAccess> visualSearchAccess() async {
+    final data = await _api.get('/settings/public');
+    final visual = data is Map ? data['visualSearch'] : null;
+    if (visual is! Map) {
+      return const VisualSearchAccess(enabled: false, adminTestMode: false);
+    }
+    return VisualSearchAccess(
+      enabled: visual['enabled'] == true,
+      adminTestMode: visual['adminTestMode'] == true,
+    );
+  }
+
+  /// Uploads a photo to `POST /search/image` and returns visually similar
+  /// products ranked by the backend.
+  Future<ImageSearchResult> searchProductsByImage({
+    required List<int> bytes,
+    String filename = 'image-search.jpg',
+    String? country,
+    double? minPrice,
+    double? maxPrice,
+    double? lat,
+    double? lng,
+    double? radiusKm,
+    int page = 1,
+    int limit = 24,
+  }) async {
+    final fields = <String, String>{
+      if (country != null && country.trim().isNotEmpty)
+        'country': country.trim(),
+      if (minPrice != null) 'minPrice': '${minPrice.round()}',
+      if (maxPrice != null) 'maxPrice': '${maxPrice.round()}',
+      if (lat != null) 'lat': '$lat',
+      if (lng != null) 'lng': '$lng',
+      if (radiusKm != null) 'radiusKm': '$radiusKm',
+      'page': '$page',
+      'limit': '$limit',
+    };
+    final safeName = filename.contains('.') ? filename : '$filename.jpg';
+    final data = await _api.postMultipart(
+      '/search/image',
+      fields: fields,
+      fieldName: 'image',
+      bytes: bytes,
+      filename: safeName,
+    );
+    return ImageSearchResult.fromApi(data);
   }
 
   // -- Categories ----------------------------------------------------------

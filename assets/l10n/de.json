@@ -1222,5 +1222,42 @@
     "count": "{{count}} gebrauchte Angebote",
     "sellerNoticeTitle": "Gebrauchtwaren-Angebot",
     "sellerNotice": "Dieser Artikel erscheint im Second-Hand-Marktplatz. Der Zustand ist auf {{condition}} gesetzt."
+  },
+  "imageSearch": {
+    "title": "Bildsuche",
+    "hint": "Nimm ein Foto auf oder lade eines hoch, um visuell ähnliche Produkte zu finden.",
+    "takePhoto": "Foto aufnehmen",
+    "chooseFromGallery": "Aus Galerie wählen",
+    "permissionCamera": "Kamerazugriff wurde verweigert. Erlaube ihn in den Einstellungen oder wähle ein Foto aus der Galerie.",
+    "permissionGallery": "Galeriezugriff wurde verweigert. Erlaube ihn in den Einstellungen oder nimm stattdessen ein Foto auf.",
+    "pickerFailed": "Die Auswahl konnte nicht geöffnet werden. Bitte versuche es erneut.",
+    "resultsTitle": "Ähnliche Produkte",
+    "searching": "Ähnliche Produkte werden gesucht…",
+    "searchedWithImage": "Mit Bild gesucht",
+    "resultsCount": "{count} Ergebnisse",
+    "adminTestOnly": "Admin-Testmodus",
+    "searchAnother": "Anderes Bild suchen",
+    "loadMore": "Mehr laden",
+    "filters": {
+      "country": "Land",
+      "price": "Preis",
+      "nearbySellers": "Verkäufer in der Nähe",
+      "allCountries": "Alle Länder",
+      "anyPrice": "Jeder Preis",
+      "underAmount": "Unter {amount}",
+      "overAmount": "Über {amount}"
+    },
+    "chooseCountry": "Land wählen",
+    "choosePrice": "Preis wählen",
+    "locationFailed": "Dein Standort konnte nicht ermittelt werden. Bitte versuche es erneut.",
+    "disabledTitle": "Bildsuche ist derzeit nicht verfügbar",
+    "disabledHint": "Die Bildsuche ist deaktiviert. Du kannst weiterhin die Textsuche verwenden.",
+    "failedTitle": "Bild konnte nicht durchsucht werden",
+    "failedHint": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+    "rateLimited": "Zu viele Bildsuchen. Bitte warte kurz und versuche es erneut.",
+    "emptyTitle": "Keine visuell ähnlichen Produkte gefunden",
+    "emptyHint": "Versuche ein schärferes Foto mit dem Produkt in der Mitte oder entferne einige Filter.",
+    "noImageTitle": "Bildsuche",
+    "noImageHint": "Wähle ein Foto, um ähnliche Produkte zu finden."
   }
 }
