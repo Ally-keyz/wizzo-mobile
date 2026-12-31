@@ -24,6 +24,7 @@ class AppPrefs {
   static const _kNotifyPromo = 'wizzo_notify_promo';
   static const _kNotifySystem = 'wizzo_notify_system';
   static const _kCurrency = 'wizzo_currency';
+  static const _kCurrencyChosen = 'wizzo_currency_chosen';
   static const _kCookieConsent = 'wizzo_cookie_consent';
   static const _kKycStepPrefix = 'wizzo_kyc_step_';
 
@@ -182,6 +183,15 @@ class AppPrefs {
   }
 
   // ---- Display currency --------------------------------------------------
+  /// Whether the user explicitly picked a currency (as opposed to the
+  /// country-based default). Missing/false means auto-detection may update it.
+  static Future<bool> currencyChosen() async =>
+      (await _instance).getBool(_kCurrencyChosen) ?? false;
+
+  static Future<void> setCurrencyChosen(bool value) async {
+    await (await _instance).setBool(_kCurrencyChosen, value);
+  }
+
   static Future<Map<String, dynamic>?> currency() async {
     final raw = (await _instance).getString(_kCurrency);
     if (raw == null || raw.isEmpty) return null;

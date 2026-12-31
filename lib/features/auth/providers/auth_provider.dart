@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/currency/currency_controller.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_providers.dart';
 import '../../../core/storage/app_prefs.dart';
@@ -61,6 +63,9 @@ class AuthController extends Notifier<AuthState> {
     if (access != null && access.isNotEmpty && userJson != null) {
       final user = User.fromApi(_decodeUser(userJson));
       state = AuthState(user: user, initializing: false);
+      unawaited(
+        currencyController.applyCountryDefault(user.countryCode ?? user.country),
+      );
     } else {
       final guest = await AppPrefs.guestMode();
       state = AuthState(
@@ -254,6 +259,11 @@ class AuthController extends Notifier<AuthState> {
     await AppPrefs.setGuestMode(false);
     state = AuthState(user: result.user, initializing: false);
     _resetUserScopedProviders();
+    unawaited(
+      currencyController.applyCountryDefault(
+        result.user?.countryCode ?? result.user?.country,
+      ),
+    );
   }
 
   /// Clears cached cart/wishlist/notification data so a guest who just signed
@@ -265,24 +275,47 @@ class AuthController extends Notifier<AuthState> {
     ref.invalidate(notificationsProvider);
   }
 
+  /// Signs out instantly and reliably.
+  ///
+  /// Local auth state is flipped synchronously so every logout button reacts
+  /// immediately — even offline or on a slow network. Remote cleanup (revoking
+  /// the session + removing this device's push token) runs best-effort in the
+  /// background with the captured credentials and never blocks or fails logout.
   Future<void> logout() async {
-    // Remove this device from the signed-in account before the auth token is
-    // cleared, so the server stops pushing to it.
-    await ref.read(pushNotificationServiceProvider).unregisterForUser();
-    await ref.read(authRepositoryProvider).logout();
-    await _signOutSilently();
+    state = const AuthState(user: null, initializing: false);
+    _resetUserScopedProviders();
+
+    final access = await AppPrefs.accessToken();
+    final refresh = await AppPrefs.refreshToken();
+    final push = ref.read(pushNotificationServiceProvider);
+    final repo = ref.read(authRepositoryProvider);
+
+    unawaited(
+      push.unregisterForUser(accessToken: access).catchError((Object _) {}),
+    );
+    unawaited(
+      repo
+          .logout(accessToken: access, refreshToken: refresh)
+          .catchError((Object _) {}),
+    );
+
+    await AppPrefs.clearSession();
+    await AppPrefs.setGuestMode(false);
   }
 
   Future<void> _signOutSilently() async {
-    await AppPrefs.clearSession();
-    await AppPrefs.setGuestMode(false);
     state = const AuthState(user: null, initializing: false);
     _resetUserScopedProviders();
+    await AppPrefs.clearSession();
+    await AppPrefs.setGuestMode(false);
   }
 
   Future<void> updateUser(User user) async {
     await AppPrefs.saveUser(user.toJson());
     state = AuthState(user: user, initializing: false);
+    unawaited(
+      currencyController.applyCountryDefault(user.countryCode ?? user.country),
+    );
   }
 }
 

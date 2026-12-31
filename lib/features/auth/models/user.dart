@@ -10,6 +10,8 @@ class User {
     this.role = 'buyer',
     this.membershipBundle,
     this.emailVerified = false,
+    this.country,
+    this.countryCode,
   });
 
   final String id;
@@ -21,6 +23,12 @@ class User {
   final String role;
   final String? membershipBundle;
   final bool emailVerified;
+
+  /// Profile country name (e.g. "Rwanda") and ISO-2 code (e.g. "RW"),
+  /// filled from the sign-in response / IP geolocation. Used to default the
+  /// display currency to the user's country.
+  final String? country;
+  final String? countryCode;
 
   bool get isSeller => role == 'seller' || role == 'vendor';
   String get shortName {
@@ -58,6 +66,8 @@ class User {
       membershipBundle: json['membershipBundle']?.toString(),
       emailVerified:
           json['isEmailVerified'] == true || json['emailVerified'] == true,
+      country: json['country']?.toString(),
+      countryCode: json['countryCode']?.toString(),
     );
   }
 
@@ -71,6 +81,8 @@ class User {
     'role': role,
     'membershipBundle': membershipBundle,
     'emailVerified': emailVerified,
+    'country': country,
+    'countryCode': countryCode,
   };
 
   factory User.fromJson(Map<String, dynamic> json) => User.fromApi(json);
@@ -85,6 +97,8 @@ class User {
     String? role,
     String? membershipBundle,
     bool? emailVerified,
+    String? country,
+    String? countryCode,
   }) {
     return User(
       id: id ?? this.id,
@@ -96,6 +110,8 @@ class User {
       role: role ?? this.role,
       membershipBundle: membershipBundle ?? this.membershipBundle,
       emailVerified: emailVerified ?? this.emailVerified,
+      country: country ?? this.country,
+      countryCode: countryCode ?? this.countryCode,
     );
   }
 }

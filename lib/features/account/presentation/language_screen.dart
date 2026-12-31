@@ -2,6 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:go_router/go_router.dart';
+
 import '../../../core/storage/app_prefs.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/flag_icon.dart';
@@ -87,6 +89,9 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                       ),
                     ),
                   );
+                // Return to the home feed with the new language applied, just
+                // like changing the display currency does.
+                context.go('/home');
               },
             ),
         ],

@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../location/ip_location.dart';
 import '../storage/app_prefs.dart';
 import 'currencies.dart';
 import 'currency_service.dart';
@@ -22,21 +24,28 @@ class CurrencyState {
 
 /// Global, app-wide display-currency store.
 ///
-/// Mirrors the web frontend's Zustand `wizzo-currency` store: the choice is
-/// persisted, and every price rendered through [formatFromBase] converts
-/// instantly. The whole widget tree listens via [ValueListenableBuilder].
+/// Mirrors the web frontend's Zustand `wizzo-currency` store: defaults to the
+/// currency of the user's country (profile country → device IP → saved
+/// preference), while an explicit choice from the currency picker wins from
+/// then on. Every price rendered through [formatFromBase] updates instantly.
 class CurrencyController extends ValueNotifier<CurrencyState> {
   CurrencyController() : super(const CurrencyState(code: 'USD'));
 
   static const _maxAge = Duration(hours: 12);
 
   bool _hydrated = false;
+  bool _chosen = false;
 
-  /// Loads the persisted currency and refreshes exchange rates once.
-  /// Kicks off a non-blocking rates refresh behind the scenes.
+  /// Whether the user explicitly picked a currency (never auto-overridden).
+  bool get isUserChosen => _chosen;
+
+  /// Loads the persisted currency, refreshes rates once, and (unless the user
+  /// already picked one) resolves the default currency from their country.
+  /// Network work is always non-blocking so app startup stays instant.
   Future<void> init() async {
     if (_hydrated) return;
     _hydrated = true;
+    _chosen = await AppPrefs.currencyChosen();
     final saved = await AppPrefs.currency();
     if (saved != null) {
       final savedCode = saved['code'];
@@ -53,11 +62,14 @@ class CurrencyController extends ValueNotifier<CurrencyState> {
       );
     }
     unawaited(refreshRatesIfStale());
+    if (!_chosen) unawaited(syncFromLocation());
   }
 
-  /// Selects a new display currency and persists it.
+  /// Explicit user selection from the currency picker. Persisted and protected
+  /// from future location-based overrides.
   Future<void> setCurrency(String code) async {
     final c = isSupportedCurrency(code) ? code : 'USD';
+    _chosen = true;
     final state = value;
     value = CurrencyState(
       code: c,
@@ -65,6 +77,56 @@ class CurrencyController extends ValueNotifier<CurrencyState> {
       ratesUpdatedAt: state.ratesUpdatedAt,
     );
     await AppPrefs.setCurrency(c, state.rates, state.ratesUpdatedAt);
+    await AppPrefs.setCurrencyChosen(true);
+  }
+
+  /// Applies the currency of [country] (ISO code or English name) as the
+  /// default unless the user has explicitly chosen a currency.
+  Future<void> applyCountryDefault(String? country) async {
+    if (_chosen) return;
+    final code = currencyForCountry(country);
+    if (code == null || code == value.code) return;
+
+    final state = value;
+    value = CurrencyState(
+      code: code,
+      rates: state.rates,
+      ratesUpdatedAt: state.ratesUpdatedAt,
+    );
+    await AppPrefs.setCurrency(code, state.rates, state.ratesUpdatedAt);
+    await AppPrefs.setCurrencyChosen(false);
+  }
+
+  /// Resolves the visitor's country without prompting for permissions:
+  /// 1) the signed-in profile's country (stored with the session), then
+  /// 2) coarse IP geolocation. Never overrides an explicit currency choice.
+  Future<void> syncFromLocation() async {
+    if (_chosen) return;
+
+    final rawUser = await AppPrefs.userJson();
+    if (rawUser != null && rawUser.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawUser);
+        if (decoded is Map) {
+          final codeCountry = decoded['countryCode']?.toString();
+          if (currencyForCountry(codeCountry) != null) {
+            await applyCountryDefault(codeCountry);
+            return;
+          }
+          final nameCountry = decoded['country']?.toString();
+          if (currencyForCountry(nameCountry) != null) {
+            await applyCountryDefault(nameCountry);
+            return;
+          }
+        }
+      } catch (_) {
+        // Corrupt cached profile — fall back to IP geolocation below.
+      }
+    }
+
+    final detected = await detectCountryFromIp();
+    if (detected == null) return;
+    await applyCountryDefault(detected.countryCode ?? detected.country);
   }
 
   /// Refetches rates only when the cached snapshot is older than 12h.
@@ -76,17 +138,20 @@ class CurrencyController extends ValueNotifier<CurrencyState> {
         DateTime.now().difference(state.ratesUpdatedAt!) > _maxAge;
     if (!stale) return;
     final rates = await fetchLatestRates();
+    // Re-read the current code: a country default may have been applied while
+    // the rates request was in flight.
+    final current = value;
     if (rates != null) {
       final updatedAt = DateTime.now();
       value = CurrencyState(
-        code: state.code,
+        code: current.code,
         rates: rates,
         ratesUpdatedAt: updatedAt,
       );
-      await AppPrefs.setCurrency(state.code, rates, updatedAt);
-    } else if (state.rates == null) {
-      value = CurrencyState(code: state.code);
-      await AppPrefs.setCurrency(state.code, null, null);
+      await AppPrefs.setCurrency(current.code, rates, updatedAt);
+    } else if (current.rates == null) {
+      value = CurrencyState(code: current.code);
+      await AppPrefs.setCurrency(current.code, null, null);
     }
   }
 }

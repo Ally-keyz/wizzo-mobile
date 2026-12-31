@@ -233,9 +233,20 @@ class AuthRepository {
     );
   }
 
-  Future<void> logout() async {
+  Future<void> logout({String? accessToken, String? refreshToken}) async {
+    final refresh = refreshToken?.trim() ?? '';
+    // The API requires the refresh token to blocklist the session; without it
+    // the request is pointless, so skip straight to local cleanup.
+    if (refresh.isEmpty) return;
     try {
-      await _api.post('/auth/logout');
+      final token = accessToken?.trim() ?? '';
+      await _api.post(
+        '/auth/logout',
+        body: {'refreshToken': refresh},
+        headers: token.isEmpty
+            ? null
+            : {'Authorization': 'Bearer $token'},
+      );
     } catch (_) {
       // Never block sign-out on a network error.
     }
@@ -280,9 +291,19 @@ class AuthRepository {
     }
 
     final userRaw = payload['user'];
-    final user = userRaw is Map<String, dynamic>
-        ? User.fromApi(userRaw)
-        : const User(id: '');
+    User user = const User(id: '');
+    if (userRaw is Map<String, dynamic>) {
+      // Country may arrive inside the user object or as a sibling field of the
+      // auth response; keep it on the user so currency defaults can use it.
+      final merged = <String, dynamic>{...userRaw};
+      if (merged['country'] == null && payload['country'] != null) {
+        merged['country'] = payload['country'];
+      }
+      if (merged['countryCode'] == null && payload['countryCode'] != null) {
+        merged['countryCode'] = payload['countryCode'];
+      }
+      user = User.fromApi(merged);
+    }
 
     return AuthResult(
       accessToken: token,

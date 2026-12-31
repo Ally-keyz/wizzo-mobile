@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/currency/currency_controller.dart';
 import '../../../core/location/location_providers.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/storage/app_prefs.dart';
@@ -104,6 +105,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (loc.label.isNotEmpty) {
         await ref.read(lastCityProvider.notifier).setCity(loc.label);
       }
+      // Default the display currency to the detected country (unless the user
+      // already picked a currency explicitly).
+      unawaited(currencyController.applyCountryDefault(loc.country));
     }
     return loc.label.isNotEmpty ? loc.label : null;
   }

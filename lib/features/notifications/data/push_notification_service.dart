@@ -169,19 +169,29 @@ class PushNotificationService {
     }
   }
 
-  /// Stops notifications for the signed-out account. Called before the auth
-  /// token is cleared so the backend can remove this device from the user.
-  Future<void> unregisterForUser() async {
-    final token =
-        _token ??
-        (PushNotificationService._firebaseReady
-            ? await FirebaseMessaging.instance.getToken()
-            : null);
+  /// Stops notifications for the signed-out account. Best-effort: the auth
+  /// session may already be cleared locally, so callers can pass the captured
+  /// [accessToken] for the backend delete request.
+  Future<void> unregisterForUser({String? accessToken}) async {
+    String? token = _token;
+    if (token == null && PushNotificationService._firebaseReady) {
+      try {
+        token = await FirebaseMessaging.instance.getToken();
+      } catch (_) {
+        token = null;
+      }
+    }
     if (token != null && token.isNotEmpty) {
       try {
         await _ref
             .read(apiClientProvider)
-            .delete('/auth/fcm-token', body: {'token': token});
+            .delete(
+              '/auth/fcm-token',
+              body: {'token': token},
+              headers: accessToken == null || accessToken.isEmpty
+                  ? null
+                  : {'Authorization': 'Bearer $accessToken'},
+            );
       } catch (_) {
         // Best effort: the account may already be gone or offline.
       }
