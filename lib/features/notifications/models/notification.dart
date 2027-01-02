@@ -6,6 +6,8 @@ enum NotificationType { order, chat, promo, system }
 enum NotificationTargetKind {
   conversation,
   order,
+  ordersList,
+  returns,
   store,
   product,
   sellerVerification,
@@ -18,12 +20,88 @@ class NotificationTarget {
   final String id;
 }
 
+/// Resolves the in-app route for a notification payload.
+///
+/// Shared by the notification list and the push/local-notification handler so
+/// tapping the same notice reaches the same screen everywhere. Returns null
+/// when the notice has no navigable destination (it is still marked read).
+String? notificationRouteForData(
+  Map<String, dynamic> data, {
+  bool isSeller = false,
+  String? rawType,
+}) {
+  String? value(String key) {
+    final raw = data[key]?.toString().trim();
+    return raw == null || raw.isEmpty ? null : raw;
+  }
+
+  final dataType = value('type');
+  if (dataType == 'seller_verification' ||
+      value('target') == '/seller/verification') {
+    return '/seller/verification';
+  }
+
+  final link = value('link') ?? value('url');
+  if (link != null && link.startsWith('/') && !link.startsWith('//')) {
+    return link;
+  }
+
+  final conversationId = value('conversationId');
+  if (conversationId != null) {
+    return '/conversation/${Uri.encodeComponent(conversationId)}';
+  }
+
+  final orderId = value('orderId');
+  if (orderId != null) {
+    return isSeller
+        ? '/seller/order/${Uri.encodeComponent(orderId)}'
+        : '/order/${Uri.encodeComponent(orderId)}';
+  }
+
+  if (value('orderGroupId') != null) {
+    return isSeller ? '/seller/orders' : '/orders';
+  }
+
+  if (value('returnRequestId') != null) {
+    return isSeller ? '/seller/orders' : '/orders';
+  }
+
+  final productId = value('productId');
+  if (productId != null) {
+    return '/product/${Uri.encodeComponent(productId)}';
+  }
+
+  // /shop/:slug accepts the store id as a fallback, same as the seller cards.
+  final store = value('storeSlug') ?? value('storeId');
+  if (store != null) {
+    return '/shop/${Uri.encodeComponent(store)}';
+  }
+
+  // Legacy notices saved without routing ids still land somewhere useful.
+  final t = (dataType ?? rawType ?? '').toLowerCase();
+  if (t.isEmpty) return null;
+  if (t.contains('seller_verification') || t.contains('kyc')) {
+    return '/seller/verification';
+  }
+  if (t.contains('message') || t.contains('chat')) {
+    return '/messages';
+  }
+  if (t.contains('return') || t.contains('refund')) {
+    return isSeller ? '/seller/orders' : '/orders';
+  }
+  if (t.contains('order') || t.contains('payment')) {
+    return isSeller ? '/seller/orders' : '/orders';
+  }
+  return null;
+}
+
 class AppNotification {
   const AppNotification({
     required this.id,
     required this.title,
     this.message,
     this.type = NotificationType.system,
+    this.rawType = '',
     this.read = false,
     this.createdAt,
     this.data = const {},
@@ -33,6 +111,8 @@ class AppNotification {
   final String title;
   final String? message;
   final NotificationType type;
+  /// Original server type string (e.g. `new_order`, `seller_verification`).
+  final String rawType;
   final bool read;
   final DateTime? createdAt;
 
@@ -67,6 +147,10 @@ class AppNotification {
     if (orderId != null) {
       return NotificationTarget(NotificationTargetKind.order, orderId);
     }
+    if (_field('orderGroupId') != null ||
+        _field('returnRequestId') != null) {
+      return const NotificationTarget(NotificationTargetKind.ordersList, '');
+    }
     // /shop/:slug accepts the store id as a fallback, same as the seller cards.
     final store = _field('storeSlug') ?? _field('storeId');
     if (store != null) {
@@ -75,6 +159,9 @@ class AppNotification {
     final productId = _field('productId');
     if (productId != null) {
       return NotificationTarget(NotificationTargetKind.product, productId);
+    }
+    if (notificationFallbackRoute(rawType: rawType) != null) {
+      return const NotificationTarget(NotificationTargetKind.ordersList, '');
     }
     return null;
   }
@@ -87,19 +174,20 @@ class AppNotification {
   }
 
   factory AppNotification.fromApi(dynamic json) {
-    if (json is! Map<String, dynamic>)
+    if (json is! Map<String, dynamic>) {
       throw const FormatException('Invalid notification');
-    final typeRaw = json['type']?.toString().toLowerCase() ?? '';
+    }
+    final rawType = json['type']?.toString().toLowerCase() ?? '';
     // `payment_*` notices are about an order, they just don't say "order" in
     // the type — without this they fell through to the generic system icon.
-    final type = typeRaw.contains('order') || typeRaw.contains('payment')
+    final type = rawType.contains('order') || rawType.contains('payment')
         ? NotificationType.order
-        : typeRaw.contains('chat') || typeRaw.contains('message')
+        : rawType.contains('chat') || rawType.contains('message')
         ? NotificationType.chat
-        : typeRaw == 'new_product' ||
-              typeRaw.contains('promo') ||
-              typeRaw.contains('deal') ||
-              typeRaw.contains('price')
+        : rawType == 'new_product' ||
+              rawType.contains('promo') ||
+              rawType.contains('deal') ||
+              rawType.contains('price')
         ? NotificationType.promo
         : NotificationType.system;
     return AppNotification(
@@ -107,6 +195,7 @@ class AppNotification {
       title: resolveString(json['title'], fallback: ''),
       message: resolveString(json['message'] ?? json['body']),
       type: type,
+      rawType: rawType,
       read: json['read'] == true || json['isRead'] == true,
       createdAt: tryParseDate(json['createdAt'] ?? json['sentAt']),
       data: _parseData(json['data']),
@@ -125,4 +214,20 @@ class AppNotification {
     });
     return out;
   }
+
+  AppNotification copyWith({bool? read}) => AppNotification(
+    id: id,
+    title: title,
+    message: message,
+    type: type,
+    rawType: rawType,
+    read: read ?? this.read,
+    createdAt: createdAt,
+    data: data,
+  );
+}
+
+/// Whether a type string has a sensible list-page fallback when no ids exist.
+String? notificationFallbackRoute({required String rawType}) {
+  return notificationRouteForData(const {}, rawType: rawType);
 }

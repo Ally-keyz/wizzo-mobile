@@ -31,6 +31,7 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
   final _payoutAccountNumber = TextEditingController();
 
   SellerPayoutMethod _payoutMethod = SellerPayoutMethod.mobileMoney;
+  final Set<String> _acceptedMethods = {};
   String? _logoUrl;
   bool _uploadingLogo = false;
   bool _dirty = false;
@@ -57,6 +58,9 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
     _district.text = store.district ?? '';
     _city.text = store.city ?? '';
     _logoUrl = store.logoUrl;
+    _acceptedMethods
+      ..clear()
+      ..addAll(store.paymentMethodsAccepted);
     _payoutMethod = store.payout?.method ?? SellerPayoutMethod.mobileMoney;
     _payoutProvider.text = store.payout?.provider ?? '';
     _payoutAccountName.text = store.payout?.accountName ?? '';
@@ -120,6 +124,7 @@ final body = <String, dynamic>{
       if (_country.text.trim().isNotEmpty) 'country': _country.text.trim(),
       if (_district.text.trim().isNotEmpty) 'district': _district.text.trim(),
       if (_city.text.trim().isNotEmpty) 'city': _city.text.trim(),
+      'paymentMethodsAccepted': _acceptedMethods.toList(),
     };
     final hasPayout =
         _payoutAccountName.text.trim().isNotEmpty &&
@@ -322,6 +327,75 @@ final body = <String, dynamic>{
                 onChanged: (_) => _markDirty(),
               ),
               const SizedBox(height: 20),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerLow,
+                  border: Border.all(color: scheme.outlineVariant),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.payments_outlined,
+                          size: 18,
+                          color: scheme.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Payment methods you accept',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Tap to select or deselect the methods buyers can use at checkout. Tap Save to apply.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final entry in const {
+                          'momo': 'Mobile Money',
+                          'bank': 'Bank transfer',
+                          'cash_on_delivery': 'Cash on delivery',
+                          'card': 'Card',
+                          'google_pay': 'Google Pay',
+                          'apple_pay': 'Apple Pay',
+                          'paypal': 'PayPal',
+                        }.entries)
+                          FilterChip(
+                            label: Text(entry.value),
+                            selected: _acceptedMethods.contains(entry.key),
+                            onSelected: (selected) {
+                              setState(() {
+                                if (selected) {
+                                  _acceptedMethods.add(entry.key);
+                                } else {
+                                  _acceptedMethods.remove(entry.key);
+                                }
+                                _dirty = true;
+                              });
+                            },
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(

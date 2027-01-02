@@ -79,15 +79,7 @@ class NotificationsController extends AsyncNotifier<List<AppNotification>> {
     }
   }
 
-  AppNotification _copyRead(AppNotification n) => AppNotification(
-        id: n.id,
-        title: n.title,
-        message: n.message,
-        type: n.type,
-        read: true,
-        createdAt: n.createdAt,
-        data: n.data,
-      );
+  AppNotification _copyRead(AppNotification n) => n.copyWith(read: true);
 }
 
 final notificationsProvider =

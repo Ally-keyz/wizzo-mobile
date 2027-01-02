@@ -17,11 +17,19 @@ import 'seller_ui.dart';
 
 /// '/seller' gate: sends guests to login, buyers to the become-a-seller pitch,
 /// and sellers to their dashboard.
-class SellerGateScreen extends ConsumerWidget {
+class SellerGateScreen extends ConsumerStatefulWidget {
   const SellerGateScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SellerGateScreen> createState() => _SellerGateScreenState();
+}
+
+class _SellerGateScreenState extends ConsumerState<SellerGateScreen> {
+  /// Guards the one-shot refresh of a store cached before KYC approval.
+  bool _refreshedApprovedStore = false;
+
+  @override
+  Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
     if (!auth.isSignedIn) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -64,6 +72,21 @@ class SellerGateScreen extends ConsumerWidget {
       );
     }
 
+    // Once KYC is approved, a storefront fetched before approval is stale
+    // (pending verification / null). Refresh it once instead of showing the
+    // "Complete Seller Verification" gate to an already-verified seller.
+    final approved = application?.status == KycStatus.verified;
+    if (approved &&
+        storeAsync.hasValue &&
+        !_refreshedApprovedStore &&
+        (storeAsync.value == null || !storeAsync.value!.isVerified)) {
+      _refreshedApprovedStore = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.invalidate(myStoreProvider);
+      });
+      return const Scaffold(body: Center(child: WInlineLoader()));
+    }
+
     return WAsyncView<MyStore?>(
       value: storeAsync,
       onRetry: () => ref.invalidate(myStoreProvider),
@@ -71,7 +94,7 @@ class SellerGateScreen extends ConsumerWidget {
         if (store == null) {
           return _BecomeSellerView(
             hasStorePendingVerification: false,
-            applicationVerified: application?.status == KycStatus.verified,
+            applicationVerified: approved,
           );
         }
         if (!store.isVerified) {

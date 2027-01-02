@@ -131,7 +131,23 @@ class _WMarketShellState extends ConsumerState<WMarketShell>
         ),
         action: SnackBarAction(
           label: context.tr('common.view'),
-          onPressed: () => context.push('/notifications'),
+          onPressed: () {
+            if (justArrived.length == 1) {
+              final n = justArrived.first;
+              final isSeller =
+                  ref.read(authControllerProvider).user?.isSeller ?? false;
+              final route = notificationRouteForData(
+                Map<String, dynamic>.from(n.data),
+                isSeller: isSeller,
+                rawType: n.rawType,
+              );
+              if (route != null) {
+                context.push(route);
+                return;
+              }
+            }
+            context.push('/notifications');
+          },
         ),
       ),
     );

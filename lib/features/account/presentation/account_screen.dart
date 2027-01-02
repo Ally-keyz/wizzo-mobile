@@ -9,6 +9,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/coming_soon_sheet.dart';
 import '../../auth/models/user.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../kyc/data/kyc_repository.dart';
+import '../../kyc/models/kyc.dart';
+import '../../seller/providers/seller_providers.dart';
 import '../data/account_repository.dart';
 
 class AccountScreen extends ConsumerWidget {
@@ -44,6 +47,8 @@ class AccountScreen extends ConsumerWidget {
           _profileHeader(context, ref, user),
           const SizedBox(height: 18),
           _statsRow(context, ref),
+          const SizedBox(height: 16),
+          const _SellerVerificationBanner(),
           const SizedBox(height: 22),
           _menuGroup(
             context,
@@ -62,7 +67,7 @@ class AccountScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 22),
-          _sellingSection(context, user),
+          _sellingSection(context, ref, user),
           const SizedBox(height: 22),
           _menuGroup(
             context,
@@ -321,8 +326,15 @@ class AccountScreen extends ConsumerWidget {
     );
   }
 
-  Widget _sellingSection(BuildContext context, User? user) {
+  Widget _sellingSection(BuildContext context, WidgetRef ref, User? user) {
     final theme = Theme.of(context);
+    final kycAsync = ref.watch(myKycApplicationProvider);
+    final application = kycAsync.value?.application;
+    final verificationTrailing = application == null
+        ? 'Action required'
+        : application.status == KycStatus.verified
+        ? '🟢 Approved'
+        : '${application.status.emoji} ${application.status.label}';
     // Buyers and unverified applicants go straight to seller verification;
     // verified sellers go to their dashboard/gate.
     final sellingRoute = user?.isSeller == true
@@ -367,6 +379,7 @@ class AccountScreen extends ConsumerWidget {
                 Icons.verified_user_outlined,
                 'Seller Verification',
                 () => context.push('/seller/verification'),
+                trailing: verificationTrailing,
               ),
               _MenuItem(
                 Icons.dashboard_outlined,
@@ -528,6 +541,137 @@ class AccountScreen extends ConsumerWidget {
             ),
             const Icon(Icons.arrow_forward_ios, color: Colors.black, size: 16),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Verification status monitor banner shown in My Account for seller accounts.
+/// Buyer-only accounts never see verification notices.
+class _SellerVerificationBanner extends ConsumerWidget {
+  const _SellerVerificationBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final user = ref.watch(authControllerProvider).user;
+    if (user == null) return const SizedBox.shrink();
+    final kycAsync = ref.watch(myKycApplicationProvider);
+    final storeAsync = ref.watch(myStoreProvider);
+    final application = kycAsync.value?.application;
+    final store = storeAsync.value;
+    final isSellerAccount =
+        user.isSeller || application != null || store != null;
+    if (!isSellerAccount) return const SizedBox.shrink();
+
+    final reverification = store?.reverificationRequestedAt != null;
+    final approved =
+        !reverification &&
+        (application?.status == KycStatus.verified ||
+            (application == null && store?.isVerified == true));
+    final status = application?.status;
+    final (Color accent, Color bg, IconData icon) = approved
+        ? (
+            const Color(0xFF16A34A),
+            const Color(0xFFECFDF5),
+            Icons.verified_user_outlined,
+          )
+        : status == KycStatus.rejected
+        ? (
+            scheme.error,
+            scheme.errorContainer.withValues(alpha: 0.35),
+            Icons.cancel_outlined,
+          )
+        : status == KycStatus.infoRequested
+        ? (
+            const Color(0xFF2563EB),
+            const Color(0xFFEFF6FF),
+            Icons.info_outline,
+          )
+        : (
+            const Color(0xFFB45309),
+            const Color(0xFFFFFBEB),
+            Icons.verified_user_outlined,
+          );
+
+    final title = approved
+        ? 'Seller verification approved'
+        : reverification
+        ? 'Re-verification required'
+        : 'Seller verification required';
+    final subtitle = approved
+        ? '🟢 Approved — Byemewe'
+        : status != null && status != KycStatus.draft
+        ? status.monitorLabel
+        : 'Complete your seller verification to continue selling on WIZZO Marketplace.';
+    final actionLabel = approved
+        ? 'View'
+        : status == KycStatus.rejected
+        ? 'Reapply'
+        : status == KycStatus.infoRequested
+        ? 'Update documents'
+        : status == KycStatus.underReview
+        ? 'View status'
+        : 'Verify now';
+
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: () => context.push('/seller/verification'),
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: accent.withValues(alpha: 0.35)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: accent, size: 21),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: accent,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              TextButton(
+                onPressed: () => context.push('/seller/verification'),
+                child: Text(
+                  actionLabel,
+                  style: TextStyle(fontWeight: FontWeight.w800, color: accent),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

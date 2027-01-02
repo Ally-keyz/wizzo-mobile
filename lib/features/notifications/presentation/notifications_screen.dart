@@ -87,25 +87,14 @@ class NotificationsScreen extends ConsumerWidget {
       );
     }
 
-    final target = n.target;
-    if (target == null) return;
-
-    // Sellers get their own order screen; the buyer one 403s on someone
-    // else's order.
     final isSeller = ref.read(authControllerProvider).user?.isSeller ?? false;
-
-    switch (target.kind) {
-      case NotificationTargetKind.conversation:
-        context.push('/conversation/${target.id}');
-      case NotificationTargetKind.order:
-        context.push(isSeller ? '/seller/order/${target.id}' : '/order/${target.id}');
-      case NotificationTargetKind.store:
-        context.push('/shop/${target.id}');
-      case NotificationTargetKind.product:
-        context.push('/product/${target.id}');
-      case NotificationTargetKind.sellerVerification:
-        context.push('/seller/verification');
-    }
+    final route = notificationRouteForData(
+      Map<String, dynamic>.from(n.data),
+      isSeller: isSeller,
+      rawType: n.rawType,
+    );
+    if (route == null) return;
+    context.push(route);
   }
 }
 

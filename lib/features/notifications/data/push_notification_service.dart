@@ -11,6 +11,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_providers.dart';
 import '../../../core/routing/navigator_keys.dart';
+import '../../auth/providers/auth_provider.dart';
+import '../models/notification.dart';
 
 /// Android channel shared with the backend's FCM payloads. The server sends
 /// `channelId: wizzo_new_products`, so the channel must be created before the
@@ -277,34 +279,13 @@ class PushNotificationService {
   /// Opens the most specific screen the notification knows about, matching the
   /// in-app notification list's routing rules.
   void _navigateForData(Map<String, dynamic> data) {
-    String? value(String key) {
-      final raw = data[key]?.toString().trim();
-      return raw == null || raw.isEmpty ? null : raw;
-    }
-
-    final dataType = value('type');
-    if (dataType == 'seller_verification' ||
-        value('target') == '/seller/verification') {
-      _pushRoute('/seller/verification');
-      return;
-    }
-
-    final conversationId = value('conversationId');
-    final orderId = value('orderId');
-    final productId = value('productId');
-    final store = value('storeSlug') ?? value('storeId');
-
-    final target = conversationId != null
-        ? '/conversation/${Uri.encodeComponent(conversationId)}'
-        : orderId != null
-        ? '/order/${Uri.encodeComponent(orderId)}'
-        : productId != null
-        ? '/product/${Uri.encodeComponent(productId)}'
-        : store != null
-        ? '/shop/${Uri.encodeComponent(store)}'
-        : '/notifications';
-
-    _pushRoute(target);
+    final isSeller = _ref.read(authControllerProvider).user?.isSeller ?? false;
+    final route = notificationRouteForData(
+      data,
+      isSeller: isSeller,
+      rawType: data['type']?.toString(),
+    );
+    _pushRoute(route ?? '/notifications');
   }
 
   void _pushRoute(String target) {

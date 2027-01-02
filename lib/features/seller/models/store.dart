@@ -18,6 +18,7 @@ class MyStore {
     this.verified = false,
     this.verificationStatus = 'pending',
     this.status = 'active',
+    this.reverificationRequestedAt,
     this.ratingAvg,
     this.ratingCount,
     this.productsCount,
@@ -41,6 +42,7 @@ class MyStore {
   final bool verified;
   final String verificationStatus;
   final String status;
+  final DateTime? reverificationRequestedAt;
   final double? ratingAvg;
   final int? ratingCount;
   final int? productsCount;
@@ -83,6 +85,7 @@ class MyStore {
       verified: json['verifiedBadge'] == true || json['verified'] == true,
       verificationStatus: json['verificationStatus']?.toString() ?? 'pending',
       status: json['status']?.toString() ?? 'active',
+      reverificationRequestedAt: tryParseDate(json['reverificationRequestedAt']),
       ratingAvg: (json['ratingAvg'] as num?)?.toDouble(),
       ratingCount: (json['ratingCount'] as num?)?.toInt(),
       productsCount: (json['productsCount'] as num?)?.toInt(),
@@ -138,6 +141,7 @@ class MyStore {
       verified: verified,
       verificationStatus: verificationStatus,
       status: status,
+      reverificationRequestedAt: reverificationRequestedAt,
       ratingAvg: ratingAvg,
       ratingCount: ratingCount,
       productsCount: productsCount,

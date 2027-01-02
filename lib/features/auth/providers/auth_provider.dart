@@ -213,6 +213,7 @@ class AuthController extends Notifier<AuthState> {
     _upgradingRole = true;
     try {
       await _refreshRoleAndUser();
+      ref.invalidate(myStoreProvider);
       ref.invalidate(sellerStatsProvider);
       ref.invalidate(sellerOrdersProvider);
       ref.invalidate(myProductsProvider);

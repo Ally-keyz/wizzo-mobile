@@ -31,11 +31,31 @@ extension KycStatusX on KycStatus {
 
   String get label => switch (this) {
     KycStatus.draft => 'Draft',
-    KycStatus.underReview => 'Under Review',
-    KycStatus.infoRequested => 'Information Requested',
-    KycStatus.verified => 'Verified',
+    KycStatus.underReview => 'Pending',
+    KycStatus.infoRequested => 'Request Additional Documents',
+    KycStatus.verified => 'Approved',
     KycStatus.rejected => 'Rejected',
   };
+
+  /// Kinyarwanda label shown beside the status on seller and admin screens.
+  String get kinyarwanda => switch (this) {
+    KycStatus.draft => 'Iracyandikwa',
+    KycStatus.underReview => 'Bitegereje kugenzurwa',
+    KycStatus.infoRequested => 'Gusaba ibindi byangombwa',
+    KycStatus.verified => 'Byemewe',
+    KycStatus.rejected => 'Byanzwe',
+  };
+
+  String get emoji => switch (this) {
+    KycStatus.draft => '⚪',
+    KycStatus.underReview => '🟡',
+    KycStatus.infoRequested => '🔵',
+    KycStatus.verified => '🟢',
+    KycStatus.rejected => '🔴',
+  };
+
+  /// e.g. "🟡 Pending — Bitegereje kugenzurwa"
+  String get monitorLabel => '$emoji $label — $kinyarwanda';
 
   bool get isEditable =>
       this == KycStatus.draft || this == KycStatus.infoRequested;

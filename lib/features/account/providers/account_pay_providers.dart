@@ -7,6 +7,10 @@ final paymentMethodsProvider = FutureProvider<List<PaymentMethod>>((ref) {
   return ref.watch(accountRepositoryProvider).paymentMethods();
 });
 
+final myProfileProvider = FutureProvider<Map<String, dynamic>>((ref) {
+  return ref.watch(accountRepositoryProvider).me();
+});
+
 final walletProvider = FutureProvider<Wallet>((ref) {
   return ref.watch(accountRepositoryProvider).wallet();
 });

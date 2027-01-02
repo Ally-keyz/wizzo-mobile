@@ -6,10 +6,10 @@ import '../../../core/storage/app_prefs.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/w_widgets.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../seller/providers/seller_providers.dart';
 import '../data/kyc_repository.dart';
 import '../models/kyc.dart';
 import '../utils/kyc_file_utils.dart';
-import 'kyc_document_preview.dart';
 import 'seller_verification_steps.dart';
 
 const _stepMeta = <int, ({String title, String subtitle})>{
@@ -27,13 +27,14 @@ const _stepMeta = <int, ({String title, String subtitle})>{
         'Upload clear photos of your government-issued identity document.',
   ),
   4: (
-    title: 'Selfie',
+    title: 'Selfie with your ID',
     subtitle:
-        'Take a quick selfie so our team can match your face to your document.',
+        'Take a selfie holding your passport or ID document next to your face.',
   ),
   5: (
-    title: 'Proof of address',
-    subtitle: 'Optional — recommended for business and high-volume sellers.',
+    title: 'Business document (optional)',
+    subtitle:
+        'Proof of address or business document — recommended for business sellers.',
   ),
   6: (
     title: 'Application submitted',
@@ -155,9 +156,13 @@ class _SellerVerificationScreenState
   /// After approval, refresh the token/user so the app knows the account now
   /// has the seller role. Best-effort; never blocks viewing the status.
   Future<void> _syncVerifiedRole() async {
-    if (_roleSyncStarted) return;
     final auth = ref.read(authControllerProvider);
-    if (!auth.isSignedIn || auth.user?.isSeller == true) return;
+    if (!auth.isSignedIn) return;
+    // A storefront fetched before approval is cached with pending flags; drop
+    // it so the seller gate immediately sees the verified store.
+    ref.invalidate(myStoreProvider);
+    ref.invalidate(myKycApplicationProvider);
+    if (auth.user?.isSeller == true || _roleSyncStarted) return;
     _roleSyncStarted = true;
     await ref.read(authControllerProvider.notifier).syncRoleWithStore();
     if (!mounted) return;
@@ -165,6 +170,7 @@ class _SellerVerificationScreenState
     if (ref.read(authControllerProvider).user?.isSeller != true) {
       _roleSyncStarted = false;
     }
+    ref.invalidate(myStoreProvider);
     ref.invalidate(myKycApplicationProvider);
   }
 
@@ -312,8 +318,12 @@ class _SellerVerificationScreenState
     final app = _app;
     final auth = ref.read(authControllerProvider);
     final verified = app?.status == KycStatus.verified;
-    if (verified && auth.user?.isSeller != true) {
-      await ref.read(authControllerProvider.notifier).syncRoleWithStore();
+    if (verified) {
+      ref.invalidate(myStoreProvider);
+      if (auth.user?.isSeller != true) {
+        await ref.read(authControllerProvider.notifier).syncRoleWithStore();
+      }
+      ref.invalidate(myStoreProvider);
       ref.invalidate(myKycApplicationProvider);
     }
     if (!mounted) return;
@@ -490,11 +500,11 @@ class _SellerVerificationScreenState
                 if (infoRequested) ...[
                   KycInfoBanner(
                     icon: Icons.info_outline,
-                    title: 'Our review team needs more information',
+                    title: '🔵 Request Additional Documents — Gusaba ibindi byangombwa',
                     message:
                         app.reviewNote ??
                         'Please review your details and documents, update anything that needs changing, and resubmit your application.',
-                    tone: KycInfoTone.warning,
+                    tone: KycInfoTone.info,
                   ),
                   const SizedBox(height: 14),
                 ],
@@ -769,6 +779,8 @@ class _KycIntroViewState extends State<_KycIntroView> {
                         label: Text(
                           widget.starting
                               ? 'Preparing your application…'
+                              : widget.isSignedIn
+                              ? 'Start verification'
                               : 'Register as a Seller',
                         ),
                       ),
@@ -832,7 +844,70 @@ class _KycIntroViewState extends State<_KycIntroView> {
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 22),
+            Text(
+              'Required information',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 10),
+            for (final item in const [
+              (
+                Icons.badge_outlined,
+                'Identity document',
+                "A valid government-issued ID (e.g. national ID, passport, or driver's licence).",
+              ),
+              (
+                Icons.camera_alt_outlined,
+                'Selfie holding your ID',
+                'A clear selfie of you holding the same ID next to your face for identity verification.',
+              ),
+              (
+                Icons.business_outlined,
+                'Business document (if applicable)',
+                'A business registration or relevant document (e.g. business licence or certificate).',
+              ),
+            ]) ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: scheme.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: scheme.outlineVariant),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(item.$1, size: 20, color: Palette.gold),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.$2,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            item.$3,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+            const SizedBox(height: 20),
             Container(key: _learnKey),
             Text(
               'How it works',
@@ -1026,7 +1101,25 @@ class _KycStatusView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Center(child: KycStatusPill(status: status)),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: accentBg,
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(color: accent.withValues(alpha: 0.35)),
+                  ),
+                  child: Text(
+                    status.monitorLabel,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: accent,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 10),
                 Text(
                   verified
@@ -1066,8 +1159,8 @@ class _KycStatusView extends StatelessWidget {
                     child: Column(
                       children: [
                         _StatusRow(
-                          label: 'Application status',
-                          value: status.label,
+                          label: 'Verification status',
+                          value: status.monitorLabel,
                         ),
                         const SizedBox(height: 8),
                         _StatusRow(

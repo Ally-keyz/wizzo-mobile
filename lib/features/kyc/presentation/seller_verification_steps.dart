@@ -102,6 +102,11 @@ class KycInfoBanner extends StatelessWidget {
         colors.success.withValues(alpha: 0.35),
         colors.onSuccessContainer,
       ),
+      KycInfoTone.info => (
+        colors.infoContainer.withValues(alpha: 0.55),
+        colors.info.withValues(alpha: 0.4),
+        colors.info,
+      ),
     };
     return Container(
       width: double.infinity,
@@ -152,7 +157,7 @@ class KycInfoBanner extends StatelessWidget {
   }
 }
 
-enum KycInfoTone { neutral, warning, success }
+enum KycInfoTone { neutral, warning, success, info }
 
 class _FooterButton extends StatelessWidget {
   const _FooterButton({
@@ -1934,7 +1939,7 @@ class _KycStepFourState extends ConsumerState<KycStepFour> {
       children: [
         if (hasSelfie)
           KycDocumentPreview(
-            label: 'Your selfie',
+            label: 'Selfie holding your ID',
             description: _localBytes != null
                 ? 'New selfie captured — tap to zoom or retake.'
                 : 'Saved selfie — tap to zoom or retake.',
@@ -1951,30 +1956,63 @@ class _KycStepFourState extends ConsumerState<KycStepFour> {
             ),
             child: Column(
               children: [
-                Container(
-                  width: 122,
-                  height: 150,
-                  decoration: BoxDecoration(
-                    color: scheme.surface,
-                    borderRadius: BorderRadius.circular(80),
-                    border: Border.all(color: Palette.gold, width: 2),
-                  ),
-                  child: Icon(
-                    Icons.face_retouching_natural,
-                    size: 68,
-                    color: scheme.onSurfaceVariant,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 96,
+                      height: 126,
+                      decoration: BoxDecoration(
+                        color: scheme.surface,
+                        borderRadius: BorderRadius.circular(70),
+                        border: Border.all(color: Palette.gold, width: 2),
+                      ),
+                      child: Icon(
+                        Icons.face_retouching_natural,
+                        size: 54,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Container(
+                      width: 82,
+                      height: 108,
+                      decoration: BoxDecoration(
+                        color: Palette.gold.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Palette.gold, width: 2),
+                      ),
+                      child: const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.badge_outlined,
+                            size: 30,
+                            color: Palette.gold,
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'ID / Passport',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  'Center your face inside the oval',
+                  'Hold your ID beside your face',
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Use the front camera in a well-lit place.',
+                  'Keep your face and document visible together in good lighting.',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
@@ -1994,20 +2032,22 @@ class _KycStepFourState extends ConsumerState<KycStepFour> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Tips for a clear selfie',
+                'Selfie with your ID — tips',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 10),
-              const _TipRow(icon: Icons.visibility_outlined, text: 'Look directly at the camera.'),
+              const _TipRow(icon: Icons.visibility_outlined, text: 'Keep your face and document visible.'),
               const SizedBox(height: 8),
-              const _TipRow(icon: Icons.face_outlined, text: 'Keep your face clearly visible and well lit.'),
+              const _TipRow(icon: Icons.badge_outlined, text: 'Hold your passport or ID next to your face.'),
               const SizedBox(height: 8),
-              const _TipRow(icon: Icons.wb_sunny_outlined, text: 'No hat or sunglasses.'),
+              const _TipRow(icon: Icons.wb_sunny_outlined, text: 'Use good lighting and look at the camera.'),
+              const SizedBox(height: 8),
+              const _TipRow(icon: Icons.face_outlined, text: 'No hat or sunglasses; keep ID details readable.'),
               const SizedBox(height: 10),
               Text(
-                'Your selfie is stored privately and is only used by our verification team to compare your face with your identity document.',
+                'Your selfie with your ID is stored privately and is only used by our verification team to compare your face with your identity document.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                   height: 1.35,
@@ -2067,7 +2107,7 @@ class _KycStepFourState extends ConsumerState<KycStepFour> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.delete_outline, size: 18),
-                label: const Text('Remove selfie'),
+                label: const Text('Remove selfie with ID'),
               ),
             ),
           ],
@@ -2077,7 +2117,7 @@ class _KycStepFourState extends ConsumerState<KycStepFour> {
             child: FilledButton.icon(
               onPressed: _uploading ? null : _openCamera,
               icon: const Icon(Icons.camera_front_outlined, size: 20),
-              label: const Text('Take Selfie'),
+              label: const Text('Take selfie with ID'),
             ),
           ),
           const SizedBox(height: 10),

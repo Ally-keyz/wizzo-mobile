@@ -260,7 +260,7 @@ class _SelfieCameraScreenState extends State<SelfieCameraScreen>
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
-        title: const Text('Take a selfie'),
+        title: const Text('Selfie with your ID'),
       ),
       body: SafeArea(
         child: Column(
@@ -317,7 +317,7 @@ class _SelfieCameraScreenState extends State<SelfieCameraScreen>
                             borderRadius: BorderRadius.circular(99),
                           ),
                           child: const Text(
-                            'Fit your face inside the oval',
+                            'Hold your passport / ID beside your face',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 12,
@@ -364,15 +364,15 @@ class _SelfieCameraScreenState extends State<SelfieCameraScreen>
                         children: [
                           _SelfieTip(
                             icon: Icons.visibility_outlined,
-                            label: 'Look directly at the camera',
+                            label: 'Face and ID visible',
                           ),
                           _SelfieTip(
-                            icon: Icons.face_outlined,
-                            label: 'Face clearly visible',
+                            icon: Icons.badge_outlined,
+                            label: 'Hold your ID next to your face',
                           ),
                           _SelfieTip(
                             icon: Icons.wb_sunny_outlined,
-                            label: 'No hat or sunglasses',
+                            label: 'Use good lighting',
                           ),
                         ],
                       ),
@@ -389,7 +389,7 @@ class _SelfieCameraScreenState extends State<SelfieCameraScreen>
                       if (ready && _error == null)
                         Semantics(
                           button: true,
-                          label: 'Take selfie',
+                          label: 'Capture photo',
                           child: GestureDetector(
                             onTap: _capturing ? null : _capture,
                             child: Container(
@@ -604,26 +604,47 @@ class _FaceGuidePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Face oval on the left/center and an ID document guide beside it, matching
+    // the "selfie with your ID" pose (face + passport visible together).
     final ovalRect = Rect.fromCenter(
-      center: Offset(size.width / 2, size.height * 0.45),
-      width: math.min(size.width * 0.64, size.height * 0.56),
-      height: math.min(size.height * 0.58, size.width * 0.82),
+      center: Offset(size.width * 0.36, size.height * 0.45),
+      width: math.min(size.width * 0.48, size.height * 0.5),
+      height: math.min(size.height * 0.56, size.width * 0.72),
     );
+    final idRect = Rect.fromCenter(
+      center: Offset(size.width * 0.78, size.height * 0.47),
+      width: math.min(size.width * 0.29, size.height * 0.34),
+      height: math.min(size.height * 0.34, size.width * 0.38),
+    );
+
     final oval = Path()..addOval(ovalRect);
+    final idPath = Path()
+      ..addRRect(RRect.fromRectAndRadius(idRect, const Radius.circular(12)));
+    final cutout = Path.combine(
+      PathOperation.union,
+      oval,
+      idPath,
+    );
     final overlay = Path()
       ..addRect(Offset.zero & size)
-      ..addPath(oval, Offset.zero)
+      ..addPath(cutout, Offset.zero)
       ..fillType = PathFillType.evenOdd;
     canvas.drawPath(
       overlay,
-      Paint()..color = Colors.black.withValues(alpha: 0.26),
+      Paint()..color = Colors.black.withValues(alpha: 0.3),
     );
 
-    final stroke = Paint()
+    final whiteStroke = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.4
       ..strokeCap = StrokeCap.round;
+    final goldStroke = Paint()
+      ..color = const Color(0xFFF5C451)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round;
+
     for (final metric in oval.computeMetrics()) {
       const dash = 11.0;
       const gap = 7.0;
@@ -631,7 +652,19 @@ class _FaceGuidePainter extends CustomPainter {
       while (distance < metric.length) {
         canvas.drawPath(
           metric.extractPath(distance, math.min(distance + dash, metric.length)),
-          stroke,
+          whiteStroke,
+        );
+        distance += dash + gap;
+      }
+    }
+    for (final metric in idPath.computeMetrics()) {
+      const dash = 10.0;
+      const gap = 6.0;
+      var distance = 0.0;
+      while (distance < metric.length) {
+        canvas.drawPath(
+          metric.extractPath(distance, math.min(distance + dash, metric.length)),
+          goldStroke,
         );
         distance += dash + gap;
       }
